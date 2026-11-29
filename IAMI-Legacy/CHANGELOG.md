@@ -29,7 +29,7 @@ Also please check the 'C' option to see a much bigger credits screen with way mo
 * Fixed the WAD file corruption if no files were found during the mod installation (the '0 byte hq2x' bug).
 
 1.3.8.0 [29.12.2023]
-* Added -wad <path> command line argument for setting the WAD (222x) file (use if the file selection dialog has issues).
+* Added -wad &lt;path&gt; command line argument for setting the WAD (222x) file (use if the file selection dialog has issues).
 * Now prints out the path it searches for CIU.iami and config.cfg files.
 
 1.3.7.0 [16.11.2023]
@@ -80,12 +80,12 @@ v1.3 [31.10.2021]
 * Config file is no longer kept opened for the whole installation.
 * Reduced RAM usage (you can use "buffer_size_kb" property in config file to override the default value of 10MB).
 * Removed unnecessary calculations.
-* Installation is now way faster.
+* Installation is now way faster.  
 (!) Antiviruses still detect is as a virus for no reason. _(mish from 2026: it was static msvcrt)_
 
 v1.2 [12.09.2021]
 * "Open File" windows now use CommonItemDialog instead of OPENFILEDIALOG.
-	(May cause issues, please let me know if it crashes whenever it asks you to select a file).
+	(May cause issues, please let me know if it crashes whenever it asks you to select a file).  
 {full changelog lost, found by accident.}
 
 v1.1(int64) [21.04.2021]
