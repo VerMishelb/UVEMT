@@ -34,6 +34,7 @@ if(NOT STATIC_MSVCRT)
 endif()
 # cmake_print_variables(IAMI_RC_DEBUG IAMI_RC_STATIC)
 configure_file(src/CIModInstaller.rc.in ${CMAKE_CURRENT_SOURCE_DIR}/src/CIModInstaller.rc)
+configure_file(src/IAMI.exe.manifest.in ${CMAKE_CURRENT_SOURCE_DIR}/src/IAMI.exe.manifest @ONLY)
 add_executable(${TGNAME})
 target_include_directories(${TGNAME} PRIVATE src)
 target_compile_options(${TGNAME}
@@ -47,6 +48,7 @@ IAMI_DATE="${IAMI_DATE}"
 target_sources(${TGNAME} PRIVATE
 src/main.cpp
 src/CIModInstaller.rc # Is there a risk of it being outdated?
+src/IAMI.exe.manifest
 )
 
 # install(TARGETS ${TGNAME} RUNTIME DESTINATION bin)
