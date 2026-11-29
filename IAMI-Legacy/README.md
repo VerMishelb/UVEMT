@@ -6,8 +6,8 @@ This is supposed to work with Visual Studio for Windows Vista and higher. MinGW 
 Installing Visual Studio works as well, but BuildTools alone takes less space. Windows SDK can also be downloaded using the installer used by VS and BuildTools.
 2. Open command prompt in the project directory.
 3. Call the commands:
-- `cmake -B build -S . -A Win32 -D CMAKE_BUILD_TYPE=MinSizeRel`
-- `cmake --build build --config MinSizeRel -j`
+    1. `cmake -B build -S . -A Win32 -D CMAKE_BUILD_TYPE=MinSizeRel`
+    2. `cmake --build build --config MinSizeRel -j`
 4. The resulting binary will be under `./build/MinSizeRel` directory.
 
 ### Build options
@@ -22,7 +22,7 @@ If CMake configuration step fails due to a missing generator:
 3. Press `Win`-`R`, type 'sysdm.cpl' and press Enter to open OS properties.
 4. Switch to the 'Advanced' tab and press the 'Environment variables' button at the bottom.
 5. Find a variable called 'Path' in any available area, click 'Edit' and add the path to the folder where `ninja.exe` is placed. This will make it possible to call Ninja from anywhere. Restart the PC.
-6. Continue from #2 in [#Windows](#windows).
+6. Continue from #2 in [#Windows](#windows) and add an extra `-G Ninja` option at the step 3.1.
 
 Copyright © 2020–2026 VerMishelb <vermishelb535@gmail.com>. All rights reserved.
 Licensed under the Apache License, Version 2.0. Please refer to the "LICENSE" file or an online copy.
