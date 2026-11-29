@@ -15,7 +15,8 @@ SHA256: None, because there is no public build yet due to the insignificance of 
 + Resource file uses UTF-8 from now on.
 
 1.3.9.0 [17.05.2026]  
-SHA256: `05ae7fc02b7c8ddc3948e448a8932eb4398ac34b76197604457593cb21ed1473`
+SHA256: `60cf9e143255505ffae3dc8c7abf285831a4e5642dd5905509a997a3b7fe46b7` (MTd, 23.05)
+SHA256: `05ae7fc02b7c8ddc3948e448a8932eb4398ac34b76197604457593cb21ed1473` (MT)  
 * File buffer can no longer be changed manually and is now hardcoded to 32 KB (was previously 10 MB by default).
 * File buffer is also no longer allocated in the heap.
 * Removed unnecessary write operations when copying files and calculating CRCs which only slowed things down.
