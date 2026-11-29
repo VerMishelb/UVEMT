@@ -34,7 +34,7 @@ Installs mod files created with InterAction Mod Tool. Uses IAMT code as the base
 //#define EXCLUDE_4
 
 
-#define IAMI_VERSION "v1.3.9.0 (/MD)"
+#define IAMI_VERSION "v1.3.9.1 (/MD)"
 
 #ifdef DEBUG_OUTPUT
 #define DLOG(s) DLOGfunc((s), __LINE__)
@@ -44,6 +44,10 @@ Installs mod files created with InterAction Mod Tool. Uses IAMT code as the base
 
 /*
 CHANGELOG
+1.3.9.1
++ Migrated to CMake. Please report any unexpected behaviour and issues.
++ Resource file uses UTF-8 from now on.
+
 1.3.9.0
 * File buffer size can no longer be changed manually and is now hardcoded to 32 KB (was previously 10 MB by default).
 * File buffer is also no longer allocated in the heap.
