@@ -33,8 +33,12 @@ Installs mod files created with InterAction Mod Tool. Uses IAMT code as the base
 //#define USE_PATH_LOGGING
 //#define EXCLUDE_4
 
-
-#define IAMI_VERSION "v1.3.9.1 (/MD)"
+#ifndef IAMI_VERSION
+#define IAMI_VERSION "CMakeLists broke, please check target_compile_definitions"
+#endif
+#ifndef IAMI_DATE
+#define IAMI_DATE __DATE__
+#endif
 
 #ifdef DEBUG_OUTPUT
 #define DLOG(s) DLOGfunc((s), __LINE__)
@@ -45,7 +49,9 @@ Installs mod files created with InterAction Mod Tool. Uses IAMT code as the base
 /*
 CHANGELOG
 1.3.9.1
-+ Migrated to CMake. Please report any unexpected behaviour and issues.
++ Migrated to CMake.
+    + File properties (.rc) are now in sync with project properties.
+	+ Builds dynamically linked to msvcrt now have an (MTd) suffix.
 + Resource file uses UTF-8 from now on.
 
 1.3.9.0
@@ -596,7 +602,7 @@ void deleteAllShit(const std::wstring& dir, const std::wstring ext = L".iamitemp
 
 int main(int argc, char* argv[]) {
 	setlocale(LC_CTYPE, ".UTF8");
-	std::cout << "InterAction Mod Installer " IAMI_VERSION " (" __DATE__ ") by VerMishelb\n\n"
+	std::cout << "InterAction Mod Installer v" IAMI_VERSION " (" IAMI_DATE ") by VerMishelb\n\n"
 		"If you found any bugs or crashes, please let me know in Chicken Invaders Discord server or in direct messages (@vmlb)\n"
 		"Please note that InterAction studios IS NOT related to IAMT or IAMI development and won't help you if you corrupted your game files while doing mods."
 		"\n\t\t- Mishelb\n\n";
