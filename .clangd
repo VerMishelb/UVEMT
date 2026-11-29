@@ -1,2 +1,3 @@
+# Please, use standalone clangd. LLVM installer has a very outdated one.
 CompileFlags:
     CompilationDatabase: "build"
