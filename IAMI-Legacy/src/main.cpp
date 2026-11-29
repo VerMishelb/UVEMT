@@ -17,6 +17,8 @@ Installs mod files created with InterAction Mod Tool. Uses IAMT code as the base
 
 //PLATFORM
 //#define B_LINUX
+#include <basetsd.h>
+#include <cstdint>
 #define B_WIN
 
 #include <iostream>
@@ -25,7 +27,13 @@ Installs mod files created with InterAction Mod Tool. Uses IAMT code as the base
 #include <fstream>
 #include <filesystem>
 
-#include "Crossplatform.h"
+// #include "Crossplatform.h"
+
+#ifdef B_WIN
+#include <ShlObj.h>
+#include <windows.h>
+#endif
+
 #include <lmcons.h>
 
 
@@ -136,7 +144,7 @@ void DLOGfunc(std::string s, int line_num) {
 		BACKGROUND_RED
 	);
 	std::cout << "[DEBUG]:" << line_num;
-	SetConsoleTextAttribute(hConsole, old_console_colour & ~(FOREGROUND_BLUE) |
+	SetConsoleTextAttribute(hConsole, (old_console_colour & ~(FOREGROUND_BLUE)) |
 		FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_INTENSITY);
 	std::cout << " " << s << "\n";
 	SetConsoleTextAttribute(hConsole, old_console_colour);
@@ -453,17 +461,17 @@ void VecWrite(std::vector<uint8_t>& destination, rsize_t dOffset, T* val) {
 
 void VecRead(uint16_t& to, const std::vector<uint8_t>& from, rsize_t offs) {
 	if (to != 0) to = 0;
-	for (int i = offs + sizeof(to) - 1; i >= offs && i >= 0 && i < from.size(); --i)
+	for (int i = offs + sizeof(to) - 1; size_t(i) >= offs && i >= 0 && size_t(i) < from.size(); --i)
 		to = (to << 8) + from[i];
 }
 
 void VecRead(uint32_t& to, const std::vector<uint8_t>& from, rsize_t offs) {
 	if (to != 0) to = 0;
-	for (int i = offs + sizeof(to) - 1; i >= offs && i >= 0 && i < from.size(); --i)
+	for (int i = offs + sizeof(to) - 1; size_t(i) >= offs && i >= 0 && size_t(i) < from.size(); --i)
 		to = (to << 8) + from[i];
 }
 
-void VecRead(std::string& to, const std::vector<uint8_t>& from, rsize_t offs, size_t estimated_length = 0, uint8_t terminator = '\0', size_t limit = MAXSIZE_T) {
+void VecRead(std::string& to, const std::vector<uint8_t>& from, rsize_t offs, size_t estimated_length = 0, uint8_t terminator = '\0', size_t limit = SIZE_MAX) {
 	size_t written = 0;
 	if (estimated_length) {
 		to.reserve(estimated_length);
@@ -524,7 +532,7 @@ static bool ProgressBarSet(int progress) {
 	return true;
 }
 
-void CopyFilePart(std::fstream& f_from, std::fstream& f_to, size_t part_size, size_t decurse_pos = -1) {
+void CopyFilePart(std::fstream& f_from, std::fstream& f_to, size_t part_size, size_t decurse_pos = SIZE_MAX) {
 	// char* buffer = new char[BUF_SIZE];
 	// memset(buffer, 0, BUF_SIZE);
 
@@ -543,7 +551,7 @@ void CopyFilePart(std::fstream& f_from, std::fstream& f_to, size_t part_size, si
 
 		//mumbo jumbo yed
 		f_from.read(buffer, bytes_amount);
-		if (decurse_pos != -1) {
+		if (decurse_pos != SIZE_MAX) {
 			protection(buffer, bytes_amount, current_pos + decurse_pos);
 		}
 		f_to.write(buffer, bytes_amount);
@@ -557,7 +565,7 @@ void CopyFilePart(std::fstream& f_from, std::fstream& f_to, size_t part_size, si
 	// delete[] buffer;
 }
 
-void CopyFilePart(std::ifstream& f_from, std::fstream& f_to, size_t part_size, size_t decurse_pos = -1) {
+void CopyFilePart(std::ifstream& f_from, std::fstream& f_to, size_t part_size, size_t decurse_pos = SIZE_MAX) {
 	// char* buffer = new char[BUF_SIZE];
 	// memset(buffer, 0, BUF_SIZE);
 
@@ -573,7 +581,7 @@ void CopyFilePart(std::ifstream& f_from, std::fstream& f_to, size_t part_size, s
 
 		//mumbo jumbo yed
 		f_from.read(buffer, bytes_amount);
-		if (decurse_pos != -1) {
+		if (decurse_pos != SIZE_MAX) {
 			protection(buffer, bytes_amount, current_pos + decurse_pos);
 		}
 		f_to.write(buffer, bytes_amount);
@@ -1258,7 +1266,7 @@ LABEL_MENU:
 
 				// Read all iamt table entries
 				std::vector<TableEntry> ciu_ram_table = {};
-				for (int i = 0; i < table_files_amount; ++i) {
+				for (unsigned int i = 0; i < table_files_amount; ++i) {
 					size_t table_offset = 0x10 + 0x60 * i;
 					str.clear();
 					ver = 0;
@@ -1272,7 +1280,7 @@ LABEL_MENU:
 
 				// Read all WAD header entries
 				std::vector<WAD4_Entry> ciu_ram_wad_table = {};
-				for (int i = 0; i < files_amount; ++i) {
+				for (unsigned int i = 0; i < files_amount; ++i) {
 					std::uint32_t offset, size_uncompressed, size, hash;
 					offset = 0x10 + 0x10 * i;//file in the header offset
 					temp_hq2x_file.seekg(offset);

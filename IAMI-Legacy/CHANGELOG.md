@@ -11,7 +11,7 @@ SHA256: None, because there is no public build yet due to the insignificance of 
 + Migrated to CMake.
     + File properties (.rc) are now in sync with project properties.
 	+ Builds dynamically linked to msvcrt now have an (MTd) suffix.
-+ Actually applied manifest which was missing for some reason.
++ Applied manifest explicitly (was previously configured in vcxproj).
 + Resource file uses UTF-8 from now on.
 
 ### 1.3.9.0 [17.05.2026]  
@@ -23,7 +23,7 @@ SHA256: `05ae7fc02b7c8ddc3948e448a8932eb4398ac34b76197604457593cb21ed1473` (MT)
 * Corrected credits a bit.
 * Added summer WADs to the open file dialog filter.
 * Reduced the file size by stripping unnecessary info from the final executable.
-* ~~The file dialogs should not be blurry on high DPI monitors, I hope.~~ see 1.3.9.1.
+* The file dialogs should not be blurry on high DPI monitors.
 * Changed the file description in resources to prevent it being long in the task scheduler. And bumped up the version there, as I forgot it's defined there since 1.3.6.3.
 * Reworked the progress bar to reduce redraws.
 * When a missing file is found, you can now type "all" instead of "y" to skip all missing files. Works until IAMI is closed.

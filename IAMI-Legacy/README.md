@@ -1,7 +1,8 @@
 # Building
 The project can be built either from the root UVEMT directory or from this directory.
 ## Windows
-This is supposed to work with Visual Studio for Windows Vista and higher. MinGW might work but was not tested. Linux might work. Note that the `CMAKE_BUILD_TYPE=Release` definition is not necessary for Visual Studio generator, but it might be necessary if you use something different, therefore it's left intact.
+MinGW is not supported for legacy IAMI: file paths are stored using wchar_t, overloading for which is not available when POSIX compatibility is on.  
+Use Visual Studio for Windows Vista and higher. Note that the `CMAKE_BUILD_TYPE=MinSizeRel` definition is not necessary for Visual Studio generator, but it might be necessary if you use something different, therefore it's left intact.
 1. Ensure that you have [CMake 4.1+](https://cmake.org/download/), [VS Build tools](https://aka.ms/vs/stable/vs_BuildTools.exe) and [Windows 10/11 SDK](https://learn.microsoft.com/en-us/windows/apps/windows-sdk/downloads) installed.
 Installing Visual Studio works as well, but BuildTools alone takes less space. Windows SDK can also be downloaded using the installer used by VS and BuildTools.
 2. Open command prompt in the project directory.
