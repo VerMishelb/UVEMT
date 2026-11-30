@@ -29,5 +29,5 @@ option(BUILD_LEGACY "Build legacy IAMT, IAMI" ON)
 
 if (BUILD_LEGACY)
     add_subdirectory(IAMI-Legacy)
-    # add_subdirectory(src/IAMT-Legacy)
+    add_subdirectory(IAMT-Legacy)
 endif()

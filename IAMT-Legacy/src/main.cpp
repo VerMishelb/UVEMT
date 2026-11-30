@@ -71,18 +71,27 @@ v3.6.5
 */
 #define NOMINMAX
 
+#ifndef IAMT_DATE
+#define IAMT_IAMT_DATE __DATE__
+#endif
 // ONLY ONE OF THE FOLLOWING
 //#define IAMT_AUDIO_ONLY
 //#define IAMT_NO_CIU
 
 #define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING
 
+#if 0 // old
 #if defined(IAMT_AUDIO_ONLY)
 #define IAMT_VERSION "v3.6.6 [AUDIO RESTRICTED BUILD]"
 #elif defined(IAMT_NO_CIU)
 #define IAMT_VERSION "v3.6.6nociu_dev3"
 #else
 #define IAMT_VERSION "v3.6.6"
+#endif
+#endif
+
+#ifndef IAMT_VERSION
+#define IAMT_VERSION "CMakeLists is broken."
 #endif
 
 // This is for format check when you mod non-audio files in IAMTa -- mish, 09.11.2026
@@ -145,6 +154,7 @@ bool MagicIsAudio(std::ifstream file) {
 	/*
 	* Ogg, RIFF (wav), ID3 (mp3)
 	*/
+	file.seekg(old_pos);
 	return (((block & 0x00FFFFFF) != 'ggO') && ((block & 0xFFFFFFFF) != 'FFIR') && ((block & 0x00FFFFFF) != '3DI'));
 }
 
@@ -156,7 +166,7 @@ bool MagicTtf() { // cmap block
 int main(int argc, char* argv[])
 {
 	//setlocale(LC_ALL, ".UTF8");
-	cout << "VerMishelb's InterAction Mod Tool " IAMT_VERSION " (" __DATE__ ")\nIf you found any bugs or crashes, please let me know in Discord (VerMishelb#6318)\nPlease note that InterAction studios IS NOT related to this tool development and won't help you if you corrupted your game files while doing mods.\n"
+	cout << "VerMishelb's InterAction Mod Tool v" IAMT_VERSION " (" IAMT_DATE ")\nIf you found any bugs or crashes, please let me know in Discord (VerMishelb#6318)\nPlease note that InterAction studios IS NOT related to this tool development and won't help you if you corrupted your game files while doing mods.\n"
 		"Also, if you want to share your mod with others, DO NOT share your modded game files (.dat, .dat.hq2x, .dat.222x etc). For this kind of stuff mod creation function exists. If it crashes for you \"because no\", contact us and we'll try to fix it.\n"
 #if !defined(IAMT_AUDIO_ONLY) && !defined(IAMT_NO_CIU)
 		"================\n"
@@ -448,7 +458,7 @@ MODE_SELECTION:
 		uint32_t new_file_size = 0;
 		uint32_t edit_goto;
 		uint64_t full_size;
-		uint64_t erase_point;//uint64_t
+		uint64_t erase_point = 0;//uint64_t
 		string hq2x;
 		unsigned char c;
 		int difference;
@@ -952,7 +962,7 @@ MODE_SELECTION:
 				cout << " Done!\nErasing residual bytes if they exist.\n";
 				delete[] part_a;
 				delete[] part_b;
-				char* buffer = new char[unsigned int(erase_point)];
+				char* buffer = new char[erase_point];
 				ifile.seekg(0);
 				ifile.read(buffer, erase_point);
 				ifile.close();
@@ -1256,7 +1266,7 @@ MODE_SELECTION:
 					cout << " Done!\nErasing residual bytes if they exist.\n";
 					delete[] part_a;
 					delete[] part_b;
-					char* buffer = new char[unsigned int(erase_point)];
+					char* buffer = new char[erase_point];
 					ifile.seekg(0);
 					ifile.read(buffer, erase_point);
 					ifile.close();
@@ -1563,7 +1573,7 @@ MODE_SELECTION:
 					cout << " Done!\nErasing residual bytes if they exist.\n";
 					delete[] part_a;
 					delete[] part_b;
-					char* buffer = new char[unsigned int(erase_point)];
+					char* buffer = new char[erase_point];
 					ifile.seekg(0);
 					ifile.read(buffer, erase_point);
 					ifile.close();

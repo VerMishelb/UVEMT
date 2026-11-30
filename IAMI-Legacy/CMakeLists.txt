@@ -7,43 +7,45 @@ project(IAMI LANGUAGES C CXX
 )
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-option(STATIC_MSVCRT "Use static Visual C++ Runtime library." OFF)
-set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<NOT:$<BOOL:${STATIC_MSVCRT}>>:DLL>")
-# file(GENERATE OUTPUT genex_result.txt CONTENT "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<NOT:$<BOOL:${STATIC_MSVCRT}>>:DLL>")
+option(IAMI_OPT_STATIC_MSVCRT "Use static Visual C++ Runtime library." OFF)
+option(IAMI_OPT_DEBUG_OUTPUT "Use debugging stuff." OFF)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<NOT:$<BOOL:${IAMI_OPT_STATIC_MSVCRT}>>:DLL>")
+# file(GENERATE OUTPUT genex_result.txt CONTENT "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<NOT:$<BOOL:${IAMI_OPT_STATIC_MSVCRT}>>:DLL>")
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED TRUE)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
-set(CMAKE_C_STANDARD 17)
-set(CMAKE_C_STANDARD_REQUIRED TRUE)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
 
-# include(CMakePrintHelpers)
 set(TGNAME IAMI)
 string(TIMESTAMP IAMI_RC_YEAR "%Y")
 string(TIMESTAMP IAMI_DATE "%d.%m.%Y, %H:%M")
-# set(CACHE{IAMI_RC_DEBUG} TYPE STRING FORCE VALUE "$<IF:$<CONFIG:Debug>,MD,MT>")
+
 if($<CONFIG:Debug>)
     set(IAMI_RC_DEBUG "MD")
 else()
     set(IAMI_RC_DEBUG "MT")
 endif()
-# set(IAMI_RC_STATIC $<IF:$<BOOL:${STATIC_MSVCRT}>,"","d">)
-if(NOT STATIC_MSVCRT)
+
+if(NOT IAMI_OPT_STATIC_MSVCRT)
     set(IAMI_RC_STATIC "d")
 endif()
-# cmake_print_variables(IAMI_RC_DEBUG IAMI_RC_STATIC)
-configure_file(src/CIModInstaller.rc.in ${CMAKE_CURRENT_SOURCE_DIR}/src/CIModInstaller.rc)
-configure_file(src/IAMI.exe.manifest.in ${CMAKE_CURRENT_SOURCE_DIR}/src/IAMI.exe.manifest @ONLY)
+
+configure_file(src/CIModInstaller.rc.in "${CMAKE_CURRENT_SOURCE_DIR}/src/CIModInstaller.rc")
+configure_file(src/IAMI.exe.manifest.in "${CMAKE_CURRENT_SOURCE_DIR}/src/IAMI.exe.manifest" @ONLY)
 add_executable(${TGNAME})
 target_include_directories(${TGNAME} PRIVATE src)
 target_compile_options(${TGNAME}
     PUBLIC
     "$<$<CXX_COMPILER_ID:MSVC>:/utf-8>"
 )
+# target_compile_features(${TGNAME} PRIVATE cxx_std_17 c_std_17) # this breaks the build.
 target_compile_definitions(${TGNAME} PRIVATE
-IAMI_VERSION="${IAMI_VERSION}$<IF:$<BOOL:${STATIC_MSVCRT}>,, \(MTd\)>"
-IAMI_DATE="${IAMI_DATE}"
+    IAMI_VERSION="${IAMI_VERSION}$<IF:$<BOOL:${IAMI_OPT_STATIC_MSVCRT}>,, \(MTd\)>"
+    IAMI_DATE="${IAMI_DATE}"
+    $<$<BOOL:${IAMI_OPT_DEBUG_OUTPUT}>:DEBUG_OUTPUT>
 )
 target_sources(${TGNAME} PRIVATE
 src/main.cpp

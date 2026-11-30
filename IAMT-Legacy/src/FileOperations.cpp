@@ -1,4 +1,5 @@
 #include "FileOperations.h"
+#include <minwinbase.h>
 
 #define NOMINMAX
 #include <Windows.h>
@@ -101,7 +102,7 @@ namespace FileOperations {
 }
 
 
-static int CALLBACK BrowseFolderCallback(HWND hwnd, UINT uMsg, LPARAM lParam, LPARAM lpData) {
+static int CALLBACK BrowseFolderCallback(HWND hwnd, UINT uMsg, LPARAM /*lParam*/, LPARAM lpData) {
 	if (uMsg == BFFM_INITIALIZED) {
 		LPCSTR path = reinterpret_cast<LPCSTR>(lpData);
 		::SendMessageA(hwnd, BFFM_SETSELECTIONA, true, (LPARAM)path);
@@ -115,7 +116,8 @@ std::string BrowseFolder(std::string saved_path)
 
 	const char* path_param = saved_path.c_str();
 
-	BROWSEINFOA bi = { 0 };
+	BROWSEINFOA bi = {};
+	ZeroMemory(&bi, sizeof(bi));
 	bi.lpszTitle = "Browse for folder...";
 	bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
 	bi.lpfn = BrowseFolderCallback;

@@ -37,8 +37,10 @@ Installs mod files created with InterAction Mod Tool. Uses IAMT code as the base
 #include <lmcons.h>
 
 
-//#define DEBUG_OUTPUT
-//#define USE_PATH_LOGGING
+//#define DEBUG_OUTPUT // Defined as CMake option
+#ifdef DEBUG_OUTPUT
+#define USE_PATH_LOGGING
+#endif
 //#define EXCLUDE_4
 
 #ifndef IAMI_VERSION

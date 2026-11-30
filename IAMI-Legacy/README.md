@@ -14,7 +14,8 @@ Installing Visual Studio works as well, but BuildTools alone takes less space. W
 ### Build options
 Append these the same way you set `CMAKE_BUILD_TYPE`.  
 * [`CMAKE_BUILD_TYPE`](https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html) — compiler optimisation strategy.
-* `STATIC_MSVCRT`: `ON`/`OFF` — if set, the app will use static VC++ runtime (MT instead of MTd)
+* `IAMI_OPT_STATIC_MSVCRT`: `ON`/`OFF` — if set, the app will use static VC++ runtime (MT instead of MTd).
+* `IAMI_OPT_DEBUG_OUTPUT`: `ON`/`OFF` — mostly debug print conditions.
 
 ## Troubleshooting
 If CMake configuration step fails due to a missing generator:

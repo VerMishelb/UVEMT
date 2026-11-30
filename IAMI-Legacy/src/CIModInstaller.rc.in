@@ -1,5 +1,7 @@
 // Microsoft Visual C++ generated resource script.
 //
+// 041904b0. 0x0419 is lang id (ru), 04b0 is charset id (unicode). All that is in https://learn.microsoft.com/en-us/windows/win32/menurc/varfileinfo-block
+// Technically, it should be 0419fde9...
 #include "resource.h"
 
 #define APSTUDIO_READONLY_SYMBOLS
@@ -54,21 +56,21 @@ VS_VERSION_INFO VERSIONINFO
 BEGIN
     BLOCK "StringFileInfo"
     BEGIN
-        BLOCK "041904b0"
+        BLOCK "0419fde9"
         BEGIN
             VALUE "CompanyName", "VerMishelb"
-            VALUE "FileDescription", "InterAction Mod Installer (-${IAMI_RC_DEBUG}${IAMI_RC_STATIC})"
-            VALUE "FileVersion", "${IAMI_VERSION}"
-            VALUE "InternalName", "${TGNAME}.exe"
+            VALUE "FileDescription", "InterAction Mod Installer"
+            VALUE "FileVersion", "${IAMI_VERSION}" // This thing can't take anything but numbers.
+            VALUE "InternalName", "${TGNAME}"
             VALUE "LegalCopyright", "Copyright © 2022–${IAMI_RC_YEAR} VerMishelb"
             VALUE "OriginalFilename", "${TGNAME}.exe"
             VALUE "ProductName", "InterAction Mod Installer"
-            VALUE "ProductVersion", "${IAMI_VERSION}"
+            VALUE "ProductVersion", "${IAMI_VERSION}-${IAMI_RC_DEBUG}${IAMI_RC_STATIC}" // THIS THING, HOWEVER...
         END
     END
     BLOCK "VarFileInfo"
     BEGIN
-        VALUE "Translation", 0x419, 1200
+        VALUE "Translation", 0x419, 65001
     END
 END
 
