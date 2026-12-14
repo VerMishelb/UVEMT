@@ -6,8 +6,8 @@ Special thanks to Reggyxt for breaking the tool in every possible and impossible
 And the entire Slob God server.
 Also please check the 'C' option to see a much bigger credits screen with way more people.
 
-### 1.3.9.1 [29.11.2026]  
-SHA256: None, because there is no public build yet due to the insignificance of changes.
+### 1.3.9.1 [14.12.2026]  
+SHA256: `a91b43c68612dee02b181b9b218173785089bbb60cf27eeddae9f34dce0f1f5c` (MT)  
 + IAMI is now UVEMI. IAMT will be UVEMT starting from the next update. This change is made to avoid
 hypothetical headache for InterAction studios from bug reports about IAMT/I. Conceptually, and in
 terms of compatibility, nothing is changed (apart from .uvemi as an alternative table extension).
