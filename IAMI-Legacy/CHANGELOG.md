@@ -8,6 +8,7 @@ Also please check the 'C' option to see a much bigger credits screen with way mo
 
 ### 1.3.9.1 [14.12.2026]  
 SHA256: `a91b43c68612dee02b181b9b218173785089bbb60cf27eeddae9f34dce0f1f5c` (MT)  
+SHA256: `2dca3057e2839951a6d81440700f0c022bc0725df10749af585d631f920bffce` (MTd)  
 + IAMI is now UVEMI. IAMT will be UVEMT starting from the next update. This change is made to avoid
 hypothetical headache for InterAction studios from bug reports about IAMT/I. Conceptually, and in
 terms of compatibility, nothing is changed (apart from .uvemi as an alternative table extension).
