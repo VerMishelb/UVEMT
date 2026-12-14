@@ -8,11 +8,25 @@ Also please check the 'C' option to see a much bigger credits screen with way mo
 
 ### 1.3.9.1 [29.11.2026]  
 SHA256: None, because there is no public build yet due to the insignificance of changes.
-+ Migrated to CMake.
++ IAMI is now UVEMI. IAMT will be UVEMT starting from the next update. This change is made to avoid
+hypothetical headache for InterAction studios from bug reports about IAMT/I. Conceptually, and in
+terms of compatibility, nothing is changed (apart from .uvemi as an alternative table extension).
++ Migrated to CMake and C++23
     + File properties (.rc) are now in sync with project properties.
-	+ Builds dynamically linked to msvcrt now have an (MTd) suffix.
-+ Applied manifest explicitly (was previously configured in vcxproj).
-+ Resource file uses UTF-8 from now on.
+        + Builds dynamically linked to msvcrt now have an (MTd) suffix in version string to avoid
+        confusion.
++ Resource file is now UTF-8.
++ Reworked OS interactions. This should fix "Open With" and file selection in general when you try
+to select a file from a folder that has characters not from your locale.
++ Correct unicode print outs (this time for sure).
+    + Windows 7: if the console font was never changed from the standard bitmap one, IAMI forces
+    Consolas 16 semibold for its console screen buffer to prevent crashes and fix unicode output.
+        + Do note that Windows 7 will only work correctly on static runtime builds (MT). The same
+builds trigger antivirus protection approximately _always_ which is why there are two.
++ Reworked file comparison to be quicker.
++ New config flags `default_folder_hq2x` to make related open/save file dialogues open in the
+correct place automatically.
++ Now also tries to find a CIU location and open it for hq2x by default.
 
 ### 1.3.9.0 [17.05.2026]  
 SHA256: `60cf9e143255505ffae3dc8c7abf285831a4e5642dd5905509a997a3b7fe46b7` (MTd, 23.05)

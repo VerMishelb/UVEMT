@@ -78,12 +78,12 @@ BEGIN
         BLOCK "0419fde9"
         BEGIN
             VALUE "CompanyName", "VerMishelb"
-            VALUE "FileDescription", "InterAction Mod Tool"
+            VALUE "FileDescription", "UVE Mod Tool"
             VALUE "FileVersion", "${IAMT_VERSION}"
             VALUE "InternalName", "${TGNAME}"
             VALUE "LegalCopyright", "Copyright © 2024–${IAMT_RC_YEAR} VerMishelb"
             VALUE "OriginalFilename", "${TGNAME}.exe"
-            VALUE "ProductName", "InterAction Mod Tool"
+            VALUE "ProductName", "UVE Mod Tool"
             VALUE "ProductVersion", "${IAMT_VERSION}-${IAMT_RC_DEBUG}${IAMT_RC_STATIC}"
         END
     END

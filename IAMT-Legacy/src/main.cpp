@@ -36,7 +36,7 @@ x Memory optimisation from IAMI (in case I'm not dying in the process) [I am]
 ? uve32 support
 x (Most of) ttf files are now allowed to be repacked in audio restricted version. [Pain to detect]
 
-v3.6.5.?
+v3.?
 * Fixed path issues when extracting files from WAD and mods.
 * The entire code was refactored (no, not for GUI, for my own sanity as for now).
 * Added "I CAN READ" captcha.
@@ -56,7 +56,7 @@ v3.6.6
 v3.6.5.1
 - Fixed command line arguments not even working (KnockoffFeline :medal_sports: Bug?)
 
-v3.6.5
+v3.6.5 01.11.2022
 - Added .???x to OpenFileDialog filters.
 - CRC no longer needs 0x in the beginning when you repack CIU by CRC instead of name.
 - Added version resource file.
@@ -64,6 +64,7 @@ v3.6.5
 - Fixed some of the pause calls. Let me know if some of these get skipped (asks for input but continues anyway).
 - Table updating is no longer locked behind the full version. Good luck figuring out the usage though.
 - Changed the file size reading in extract and info modes to make it work with android versions (Android repacking is not working as for now).
+v3.6.5 06.11.2022: shader files fix.
 
 3.6.4:
 	* Removed skip file confirmation when extracting CIU files to avoid confirmation of no longer used files.

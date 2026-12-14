@@ -59,12 +59,12 @@ BEGIN
         BLOCK "0419fde9"
         BEGIN
             VALUE "CompanyName", "VerMishelb"
-            VALUE "FileDescription", "InterAction Mod Installer"
+            VALUE "FileDescription", "UVE Mod Installer"
             VALUE "FileVersion", "${IAMI_VERSION}" // This thing can't take anything but numbers.
             VALUE "InternalName", "${TGNAME}"
             VALUE "LegalCopyright", "Copyright © 2022–${IAMI_RC_YEAR} VerMishelb"
             VALUE "OriginalFilename", "${TGNAME}.exe"
-            VALUE "ProductName", "InterAction Mod Installer"
+            VALUE "ProductName", "UVE Mod Installer"
             VALUE "ProductVersion", "${IAMI_VERSION}-${IAMI_RC_DEBUG}${IAMI_RC_STATIC}" // THIS THING, HOWEVER...
         END
     END

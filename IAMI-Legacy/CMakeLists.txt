@@ -11,15 +11,15 @@ option(IAMI_OPT_STATIC_MSVCRT "Use static Visual C++ Runtime library." OFF)
 option(IAMI_OPT_DEBUG_OUTPUT "Use debugging stuff." OFF)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<NOT:$<BOOL:${IAMI_OPT_STATIC_MSVCRT}>>:DLL>")
 # file(GENERATE OUTPUT genex_result.txt CONTENT "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<NOT:$<BOOL:${IAMI_OPT_STATIC_MSVCRT}>>:DLL>")
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
-set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED TRUE)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
 
-set(TGNAME IAMI)
+set(TGNAME UVEMI-Legacy)
 string(TIMESTAMP IAMI_RC_YEAR "%Y")
 string(TIMESTAMP IAMI_DATE "%d.%m.%Y, %H:%M")
 
@@ -49,6 +49,7 @@ target_compile_definitions(${TGNAME} PRIVATE
 )
 target_sources(${TGNAME} PRIVATE
 src/main.cpp
+src/OpenDialogues.cpp
 src/CIModInstaller.rc # Is there a risk of it being outdated?
 src/IAMI.exe.manifest
 )
