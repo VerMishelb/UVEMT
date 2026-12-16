@@ -6,7 +6,7 @@ Special thanks to Reggyxt for breaking the tool in every possible and impossible
 And the entire Slob God server.
 Also please check the 'C' option to see a much bigger credits screen with way more people.
 
-### 1.3.9.2? []
+### 1.3.9.2 [17.12.2026]
 SHA256: `2e2a980977d8de715670d41ff95d16a3959435495fdf7de438bb10abfb4b7298` (MT)  
 MTd is no longer provided but you can compile it yourself if you REALLY need it for some reason.  
 * CIU.iami (CIU.uvemi) is now optional. Set the config value `shut_up_about_my_ciu_iami=1` to hide the warnings.
