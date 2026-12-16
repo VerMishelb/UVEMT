@@ -85,7 +85,8 @@ builds trigger antivirus protection approximately _always_ which is why there ar
 + Reworked file comparison to be quicker.
 + New config flags `default_folder_hq2x` to make related open/save file dialogues open in the
 correct place automatically.
-+ Now also tries to find a CIU location and open it for hq2x selection by default (first non-steam, then steam).
++ Now also tries to find a CIU location and open it for hq2x selection by default (first non-steam,
+then steam).
 
 1.3.9.0
 * File buffer size can no longer be changed manually and is now hardcoded to 32 KB (was previously
@@ -145,6 +146,17 @@ Reworked open file dialog to avoid incorrect paths
 Debug output is now correctly coloured (if present)
 Fixed 1 typo :з
 */
+
+// This doesn't read the terminator.
+unsigned long djb2_hash(const unsigned char* str) {
+    unsigned long hash = 5381;
+    int c;
+
+    while ((c = *str++))
+        hash = ((hash << 5) + hash) + c; /* hash * 33 + c */
+
+    return hash;
+}
 
 const size_t BUF_SIZE = 32 * 1024;
 char buffer[BUF_SIZE] = {0};
@@ -733,10 +745,11 @@ int main(int argc, char**) {
     char hq2x_type = '?'; // 1-CI1 2-CI2 3-CI345 4-CIU
 
     bool mode_selected = false;
-    bool wait_for_files = true; //< clangd lies, it is used.
+    // bool wait_for_files = true;
     bool full_backup = true;
     bool last_backup = false;
     bool skip_missing_paths = false;
+    bool shut_up_about_my_ciu_iami = false;
 
     std::fstream ifile;
     std::fstream ofile;
@@ -754,7 +767,8 @@ int main(int argc, char**) {
     else {
         std::cout << "Reading config.\n";
         std::string config_lines[] = {"full_backup", "last_backup", "buffer_size_kb",
-                                      "default_folder_hq2x"}; // lines in config to search
+                                      "default_folder_hq2x",
+                                      "shut_up_about_my_ciu_iami"}; // lines in config to search
         while (getline(config, str)) {
             if (str.empty() == true) {
                 continue;
@@ -781,8 +795,12 @@ int main(int argc, char**) {
 
                 std::println("default_folder_hq2x = {}", default_folder_hq2x.string());
                 continue;
+            } else if (str.find(config_lines[4]) != std::string::npos) {
+                str = str.substr(str.find('=', str.find(config_lines[4])) + 1);
+                shut_up_about_my_ciu_iami = stoi(str);
+                continue;
             }
-            // else if (str.find(config_lines[4]) != std::string::npos) {
+            // else if (str.find(config_lines[5]) != std::string::npos) {
 
             // }
         }
@@ -814,6 +832,7 @@ LABEL_MENU:
                    "C - Show the list of cool people (credits).\n"
                    "0|exit - Close the tool.\n"
                    "1|install - Install the mod.\n"
+                   "2|config - Print the default config.cfg values.\n"
                    ">";
 
             std::getline(std::cin, inpt);
@@ -823,7 +842,7 @@ LABEL_MENU:
                 exit(0);
             } else if (inpt == "1" || inpt == "install" || inpt == "i" || inpt == "I") {
                 mode = 'i';
-                wait_for_files = true;
+                // wait_for_files = true;
                 mode_selected = true;
                 break;
             } else if (inpt == "C" || inpt == "c") {
@@ -861,6 +880,22 @@ LABEL_MENU:
                        "  EDIT: IT CAN BE DEFAULT ON WINDOWS 10/11! >:(\n"
                        "Visual Studio for making up errors at error-impossible places and "
                        "literally updating every hour >:(\n\n";
+            }
+            else if (inpt == "2" || inpt == "config") {
+                std::println("Example config.cfg:\n{}",
+                "; Creates dat.222x.backup before installing a mod.\n"
+                "full_backup=1\n"
+                "; Creates dat.222x.last before replacing every file in the mod.\n"
+                "; Not recommended — have a mercy on your hard drive.\n"
+                "last_backup=0\n"
+                "; Unused.\n"
+                "buffer_size_kb=10\n"
+                "; If missing (default), tries to open CIU (standalone, steam) location automatically.\n"
+                "; Otherwise can be used like this (escaping spaces or \\s is not needed):\n"
+                "default_folder_hq2x=C:\\Games about chickens\\ChickenInvadersUniverse\n"
+                "; Hides the warning about missing CIU.iami.\n"
+                "shut_up_about_my_ciu_iami=0\n"
+                );
             }
         }
     }
@@ -928,9 +963,9 @@ LABEL_MENU:
         if (hq2x.empty()) {
             if (default_folder_hq2x.empty()) default_folder_hq2x = FindCIUFromRegistry();
             std::cout << "Select the game's WAD file: ";
-            hq2x =
-                osfs::ShowOpenFileDialogue("Select a WAD file in the game folder", FILE_FILTER_DAT,
-                                           std::size(FILE_FILTER_DAT), false, default_folder_hq2x, true);
+            hq2x = osfs::ShowOpenFileDialogue("Select a WAD file in the game folder",
+                                              FILE_FILTER_DAT, std::size(FILE_FILTER_DAT), false,
+                                              default_folder_hq2x, true);
         }
         std::cout << "WAD File:" << hq2x << '\n';
         // hq2x = OpenFileWindow("Game data (*.dat;*.dat.hq2x)\0*.DAT;*.HQ2X\0All Files\0*.*\0",
@@ -1378,53 +1413,65 @@ LABEL_MENU:
     #ifdef DEBUG_OUTPUT
 
     #endif
+                bool do_not_use_ciu_iami = false;
                 std::ifstream ciu_table_f(fs_table_path, std::ios::binary);
                 if (!ciu_table_f) {
-                    std::print("[Warning] Can't open {}. Trying as .uvemi...",
-                               fs_table_path.string());
+                    if (!shut_up_about_my_ciu_iami)
+                        std::print("[Warning] Can't open {}. Trying as .uvemi...",
+                                   fs_table_path.string());
                     fs_table_path.replace_extension(".uvemi");
                     ciu_table_f.open(fs_table_path, std::ios::binary);
                     if (!ciu_table_f) {
-                        std::println(stderr, "\n[Error] Can't open {}. Check the tool folder.",
-                                     fs_table_path.string());
-                        callPause();
-                        exit(1);
+                        if (!shut_up_about_my_ciu_iami) {
+                            std::println(stderr,
+                                         "\n[Error] Can't open {}. Check the tool folder. The mod "
+                                         "installation "
+                                         "will try to proceed as usual.",
+                                         fs_table_path.string());
+                        }
+                        do_not_use_ciu_iami = true;
                     } else {
                         std::println(" Success!");
                     }
                 }
 
-                ciu_table_f.read(reinterpret_cast<char*>(&format_check), sizeof(format_check));
-                if (format_check != 0x76951A46FEF9F28C) { // IAMI CIU
-                    std::cerr << "[Error] CIU.iami is corrupted. Please, get a new one or check if "
-                                 "you are using the right one.\n";
-                    callPause();
-                    exit(2);
-                }
-
-                size_t table_size = std::filesystem::file_size(fs_table_path);
-                ciu_table_f.seekg(0);
-                ciu_table_v.resize(table_size);
-                ciu_table_f.read(reinterpret_cast<char*>(ciu_table_v.data()), table_size);
-                ciu_table_f.close();
-                protection(ciu_table_v, ciu_table_v.size(), 0);
-
-                VecRead(ver, ciu_table_v, 0);
-                VecRead(table_files_amount, ciu_table_v, 0xC);
-
-                // Read all iamt table entries
+                // Has to be here now because the program structure is idiotic.
                 std::vector<TableEntry> ciu_ram_table = {};
-                for (unsigned int i = 0; i < table_files_amount; ++i) {
-                    size_t table_offset = 0x10 + 0x60 * i;
-                    str.clear();
-                    ver = 0;
-                    VecRead(str, ciu_table_v, table_offset, 0x5C, 0, 0x5C);
-                    VecRead(ver, ciu_table_v, table_offset + 0x5C);
-                    TableEntry entry = {str, ver};
-                    ciu_ram_table.emplace_back(entry);
+                if (!do_not_use_ciu_iami) {
+                    ciu_table_f.read(reinterpret_cast<char*>(&format_check), sizeof(format_check));
+                    if (format_check != 0x76951A46FEF9F28C) { // IAMI CIU
+                        std::cerr
+                            << "[Error] CIU.iami is corrupted. Please, get a new one or check if "
+                               "you are using the right one. You can also remove/rename the table "
+                               "to use UVEMI without it.\n";
+                        callPause();
+                        exit(2);
+                    }
+
+                    size_t table_size = std::filesystem::file_size(fs_table_path);
+                    ciu_table_f.seekg(0);
+                    ciu_table_v.resize(table_size);
+                    ciu_table_f.read(reinterpret_cast<char*>(ciu_table_v.data()), table_size);
+                    ciu_table_f.close();
+                    protection(ciu_table_v, ciu_table_v.size(), 0);
+
+                    VecRead(ver, ciu_table_v, 0);
+                    VecRead(table_files_amount, ciu_table_v, 0xC);
+
+                    // Read all iamt table entries
+
+                    for (unsigned int i = 0; i < table_files_amount; ++i) {
+                        size_t table_offset = 0x10 + 0x60 * i;
+                        str.clear();
+                        ver = 0;
+                        VecRead(str, ciu_table_v, table_offset, 0x5C, 0, 0x5C);
+                        VecRead(ver, ciu_table_v, table_offset + 0x5C);
+                        TableEntry entry = {str, ver};
+                        ciu_ram_table.emplace_back(entry);
+                    }
+                    ciu_table_v.clear();
+                    ciu_table_v.shrink_to_fit();
                 }
-                ciu_table_v.clear();
-                ciu_table_v.shrink_to_fit();
 
                 // Read all WAD header entries
                 std::vector<WAD4_Entry> ciu_ram_wad_table = {};
@@ -1482,16 +1529,19 @@ LABEL_MENU:
                     DLOG("Hi! I am the debug thing. If I don't get a \"Bye\" message right after, "
                          "I was not able to find the modded_file_path in the CIU.iami.\n");
     #endif
-                    for (size_t i = 0; i < table_files_amount; ++i) {
+                    if (!do_not_use_ciu_iami) {
+                        for (size_t i = 0; i < table_files_amount; ++i) {
     #ifdef DEBUG_OUTPUT
-                        printf("[DEBUG] @%s ?= #%s\n", ciu_ram_table[i].path.c_str(), res.c_str());
+                            printf("[DEBUG] @%s ?= #%s\n", ciu_ram_table[i].path.c_str(),
+                                   res.c_str());
     #endif
-                        if (ciu_ram_table[i].path == res) {
-                            name_exists = true;
-                            ver = ciu_ram_table[i].hash_djb2;
+                            if (ciu_ram_table[i].path == res) {
+                                name_exists = true;
+                                ver = ciu_ram_table[i].hash_djb2;
     #ifdef DEBUG_OUTPUT
-                            DLOG("Bye! I found the path!\n");
+                                DLOG("Bye! I found the path!\n");
     #endif
+                            }
                         }
                     }
 
@@ -1531,7 +1581,10 @@ LABEL_MENU:
                         ////Read the crc of file
                         // ifile.read(reinterpret_cast<char*>(&crc), sizeof(crc));
 
-                        if (ciu_ram_wad_table[f_num].hash_djb2 == ver) {
+                        uint32_t path_hash_when_no_table = djb2_hash(
+                            reinterpret_cast<const unsigned char*>(modded_file_path.c_str()));
+                        if (ciu_ram_wad_table[f_num].hash_djb2 == ver ||
+                            ciu_ram_wad_table[f_num].hash_djb2 == path_hash_when_no_table) {
                             DLOG("Found!");
                             found = true;
                             h_file_offset = 0x10 + 0x10 * size_t(f_num); // file in the header
@@ -1771,7 +1824,7 @@ LABEL_MENU:
     // The following is required for label to work correctly
     mode = '0';
     mode_selected = false;
-    wait_for_files = true;
+    // wait_for_files = true;
     goto LABEL_MENU;
     return 0;
 }

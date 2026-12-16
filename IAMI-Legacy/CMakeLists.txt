@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.1)
 
 project(IAMI LANGUAGES C CXX
-    VERSION 1.3.9.1
+    VERSION 1.3.9.2
     DESCRIPTION "InterAction Mod Installer"
     HOMEPAGE_URL "https://github.com/VerMishelb/UVEMT/tree/master/src/IAMI-Legacy"
 )
