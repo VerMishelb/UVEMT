@@ -9,9 +9,9 @@ Also please check the 'C' option to see a much bigger credits screen with way mo
 ### 1.3.9.2 [17.12.2026]
 SHA256: `2e2a980977d8de715670d41ff95d16a3959435495fdf7de438bb10abfb4b7298` (MT)  
 MTd is no longer provided but you can compile it yourself if you REALLY need it for some reason.  
-* CIU.iami (CIU.uvemi) is now optional. Set the config value `shut_up_about_my_ciu_iami=1` to hide the warnings.
-* Dynamically linked build is no longer provided to prevent confusion about the difference between the builds.
-* A new option to print out the default config.cfg structure.
++ CIU.iami (CIU.uvemi) is now optional. Set the config value `shut_up_about_my_ciu_iami=1` to hide the warnings.
++ Dynamically linked build is no longer provided to prevent confusion about the difference between the builds.
++ A new option to print out the default config.cfg structure.
 
 ### 1.3.9.1 [14.12.2026]  
 SHA256: `a91b43c68612dee02b181b9b218173785089bbb60cf27eeddae9f34dce0f1f5c` (MT)  

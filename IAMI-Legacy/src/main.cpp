@@ -66,6 +66,11 @@ CHANGELOG
 ["You can now respawn after Mr Nova attempts to kill
 you"](https://discord.com/channels/294516698797703169/627238843401240626/1579330869636632767)
 
+1.3.9.2
++ CIU.iami (CIU.uvemi) is now optional. Set the config value `shut_up_about_my_ciu_iami=1` to hide the warnings.
++ Dynamically linked build is no longer provided to prevent confusion about the difference between the builds.
++ A new option to print out the default config.cfg structure.
+
 1.3.9.1
 + IAMI is now UVEMI. IAMT will be UVEMT starting from the next update. This change is made to avoid
 hypothetical headache for InterAction studios from bug reports about IAMT/I. Conceptually, and in
