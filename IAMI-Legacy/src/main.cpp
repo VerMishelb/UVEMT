@@ -67,8 +67,10 @@ CHANGELOG
 you"](https://discord.com/channels/294516698797703169/627238843401240626/1579330869636632767)
 
 1.3.9.2
-+ CIU.iami (CIU.uvemi) is now optional. Set the config value `shut_up_about_my_ciu_iami=1` to hide the warnings.
-+ Dynamically linked build is no longer provided to prevent confusion about the difference between the builds.
++ CIU.iami (CIU.uvemi) is now optional. Set the config value `shut_up_about_my_ciu_iami=1` to hide
+the warnings.
++ Dynamically linked build is no longer provided to prevent confusion about the difference between
+the builds.
 + A new option to print out the default config.cfg structure.
 
 1.3.9.1
@@ -729,7 +731,11 @@ int main(int argc, char**) {
                  "server or in any way listed on https://vermishelb.neocities.org/\n"
                  "Please note that InterAction studios IS NOT related to IAMT or IAMI development "
                  "and won't help you if you corrupted your game files while doing mods."
-                 "\n\t\t- Mishelb\n\n";
+                 "\n\t\t- Mishelb\n\n"
+                 "The only official places UVEMI can be acquired from are:\n"
+                 "https://github.com/VerMishelb/UVEMT/releases\n"
+                 "https://forum.chickeninvaders.com/t/mod-installer-and-public-mods/11469\n"
+                 "\n";
     std::string str;
     std::filesystem::path tool_path;
     ProgressBarReset();
@@ -885,22 +891,22 @@ LABEL_MENU:
                        "  EDIT: IT CAN BE DEFAULT ON WINDOWS 10/11! >:(\n"
                        "Visual Studio for making up errors at error-impossible places and "
                        "literally updating every hour >:(\n\n";
-            }
-            else if (inpt == "2" || inpt == "config") {
-                std::println("Example config.cfg:\n{}",
-                "; Creates dat.222x.backup before installing a mod.\n"
-                "full_backup=1\n"
-                "; Creates dat.222x.last before replacing every file in the mod.\n"
-                "; Not recommended — have a mercy on your hard drive.\n"
-                "last_backup=0\n"
-                "; Unused.\n"
-                "buffer_size_kb=10\n"
-                "; If missing (default), tries to open CIU (standalone, steam) location automatically.\n"
-                "; Otherwise can be used like this (escaping spaces or \\s is not needed):\n"
-                "default_folder_hq2x=C:\\Games about chickens\\ChickenInvadersUniverse\n"
-                "; Hides the warning about missing CIU.iami.\n"
-                "shut_up_about_my_ciu_iami=0\n"
-                );
+            } else if (inpt == "2" || inpt == "config") {
+                std::println(
+                    "Example config.cfg:\n{}",
+                    "; Creates dat.222x.backup before installing a mod.\n"
+                    "full_backup=1\n"
+                    "; Creates dat.222x.last before replacing every file in the mod.\n"
+                    "; Not recommended — have a mercy on your hard drive.\n"
+                    "last_backup=0\n"
+                    "; Unused.\n"
+                    "buffer_size_kb=10\n"
+                    "; If missing (default), tries to open CIU (standalone, steam) location "
+                    "automatically.\n"
+                    "; Otherwise can be used like this (escaping spaces or \\s is not needed):\n"
+                    "default_folder_hq2x=C:\\Games about chickens\\ChickenInvadersUniverse\n"
+                    "; Hides the warning about missing CIU.iami.\n"
+                    "shut_up_about_my_ciu_iami=0\n");
             }
         }
     }
@@ -994,15 +1000,61 @@ LABEL_MENU:
 #endif
             mod_file_f.open(mod_file_path, std::ios::binary);
             if (!mod_file_f) {
-                std::println(stderr,
-                             "[Error] Can't open \"{}\".\nTry running the tool as administrator or "
-                             "move the file to "
-                             "different directory.\n",
-                             mod_file_path.string());
+                std::print(stderr,
+                           "[Error] Can't open \"{}\".\nTry running the tool as administrator or "
+                           "move the file to different directory.\n",
+                           mod_file_path.string());
                 callPause();
                 exit(1);
             }
             std::cout << "Reading mod information...\n";
+            // Maybe I should add one for DCIMT projects?
+            {
+                const char target[] = "UVEMod\0\0";
+                char tmpbuf[8]{};
+                mod_file_f.seekg(0);
+                mod_file_f.read(tmpbuf, 8);
+                if (std::memcmp(tmpbuf, target, 8) == 0) {
+                    uint16_t version_min{0}, version_maj;
+                    mod_file_f.read(reinterpret_cast<char*>(&version_min), 2);
+                    mod_file_f.read(reinterpret_cast<char*>(&version_maj), 2);
+
+                    std::print(stderr,
+                               "[Error] Incompatible mod file.\n"
+                               "You are trying to install a universal mod format (UVEMod "
+                               "v{}.{}) made for new UVEMT-compatible apps.\n"
+                               "If you see this message, it means that your UVEMI is out of date. "
+                               "See {} to get an updated version.\n",
+                               version_maj, version_min,
+                               "https://github.com/VerMishelb/UVEMT/releases/latest");
+                    callPause();
+                    exit(2);
+                }
+            }
+            {
+                const char target[] = "CIUMODv4";
+                char tmpbuf[8]{};
+                mod_file_f.seekg(0);
+                mod_file_f.read(tmpbuf, 8);
+                if (std::memcmp(tmpbuf, target, 8) == 0) {
+                    uint16_t version_min{0};
+                    mod_file_f.read(reinterpret_cast<char*>(&version_min), 2);
+
+                    std::print(stderr,
+                               "[Error] Incompatible mod file.\n"
+                               "You are trying to install a mod made for "
+                               "Neonova's mod installer (CIUPackX v4.{}).\n"
+                               "See {} for details.\n",
+                               version_min,
+                               // clang-format off
+                               "https://forum.chickeninvaders.com/t/neonovas-mod-installer-maker-and-ciupack-mods/38675"
+                               // clang-format on
+                    );
+                    callPause();
+                    exit(2);
+                }
+            }
+            mod_file_f.seekg(0);
             mod_file_f.read(reinterpret_cast<char*>(&mod_version), sizeof(uint32_t));
             if (mod_version == 0xB501FA86) { // CIU 4cc
                 allow_ciu = true;
