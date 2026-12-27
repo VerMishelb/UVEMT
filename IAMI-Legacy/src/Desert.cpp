@@ -77,7 +77,7 @@ const std::wstring desertTexts[] = {
     L"welcome to desert!",
     L"maybe hell was better..",
     L"or not",
-    L"you can't leave f00l!",
+    L"you can't leave f00l!", // Only displayed when touching walls. 2 → 4.
     L"you still here? press restart",
     L"you'll be here for 5000 seconds? its not",
     L"going to prove anything",
@@ -103,7 +103,7 @@ Desert::Desert() : quit(false), console_handle(nullptr), buffer(0) {
 }
 struct Waligie {
     float x = 120.f / 2.f;
-    float y = 10.f;
+    float y = 25.f;
     float vx = 0.f;
     float vy = 0.f;
     const float g = 9.8 / 50.f;
@@ -176,12 +176,14 @@ void processPhysics() {
 
 bool i_jump = false;
 int i_dir = 0;
+bool i_exit = false;
 
 void input() {
     while (desertCounter > 0) {
         if (GetKeyState(VK_SPACE) & 0x8000) i_jump = true;
         if (GetKeyState(VK_LEFT) & 0x8000) i_dir = -1;
         if (GetKeyState(VK_RIGHT) & 0x8000) i_dir = 1;
+        if (GetKeyState(VK_ESCAPE) & 0x8000) i_exit = true;
         std::this_thread::sleep_for(std::chrono::milliseconds(8));
     }
 }
@@ -194,6 +196,7 @@ void handleInput() {
         }
         i_jump = false;
     }
+    if (i_exit) desertCounter = 0;
     waligie.vx = 1.3f * i_dir;
     i_dir = 0;
 }
@@ -227,7 +230,7 @@ void updateDesertDeathText() {
 }
 
 void Desert::bufferWriteDeathText() {
-    std::memcpy(&buffer[px(0, 1)], desertCounterLine, sizeof(desertCounterLine)-2);
+    std::memcpy(&buffer[px(0, 1)], desertCounterLine, sizeof(desertCounterLine) - 2);
 }
 
 void Desert::bufferWriteStaticText() {

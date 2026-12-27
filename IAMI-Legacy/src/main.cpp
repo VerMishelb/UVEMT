@@ -76,6 +76,8 @@ displayed.
 + Fixed a case where a missing path in WAD would actually trigger an error about a missing mod
 file...
 + Reworded some informational messages to be clearer.
++ Missing CIU.iami warning is now hidden by default. You can still turn it back on using the same config option.
++ Default config printout is now slightly easier to read.
 todo
 - Autoupdate thing (curl, bit7z, lzmasdk, check if it's worth it (and come up with a way to bypass
 cloudflare's triggering of github rest api request limit)).
@@ -625,7 +627,7 @@ int main(int argc, char**) {
     bool full_backup = true;
     bool last_backup = false;
     bool skip_missing_paths = false;
-    bool shut_up_about_my_ciu_iami = false;
+    bool shut_up_about_my_ciu_iami = true;
 
     std::fstream ifile;
     std::fstream ofile;
@@ -758,7 +760,9 @@ LABEL_MENU:
                        "literally updating every hour >:(\n\n";
             } else if (inpt == "2" || inpt == "config") {
                 std::println(
-                    "Example config.cfg:\n{}",
+                    "\nExample config.cfg:\n{}",
+                    "; Lines starting with a ; or # are comments (only as the 1st symbol)\n"
+                    "; Empty lines are ignored"
                     "; Creates dat.222x.backup before installing a mod.\n"
                     "full_backup=1\n"
                     "; Creates dat.222x.last before replacing every file in the mod.\n"
@@ -771,7 +775,7 @@ LABEL_MENU:
                     "; Otherwise can be used like this (escaping spaces or \\s is not needed):\n"
                     "default_folder_hq2x=C:\\Games about chickens\\ChickenInvadersUniverse\n"
                     "; Hides the warning about missing CIU.iami.\n"
-                    "shut_up_about_my_ciu_iami=0\n");
+                    "shut_up_about_my_ciu_iami=1\n");
             } else if (inpt == "desert" || inpt == "death" || inpt == "5000") {
                 Desert desert{};
                 desert.Process();

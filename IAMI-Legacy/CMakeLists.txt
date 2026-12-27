@@ -7,7 +7,7 @@ project(IAMI LANGUAGES C CXX
 )
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-option(IAMI_OPT_STATIC_MSVCRT "Use static Visual C++ Runtime library." OFF)
+option(IAMI_OPT_STATIC_MSVCRT "Use static Visual C++ Runtime library." ON)
 option(IAMI_OPT_DEBUG_OUTPUT "Use debugging stuff." OFF)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<NOT:$<BOOL:${IAMI_OPT_STATIC_MSVCRT}>>:DLL>")
 # file(GENERATE OUTPUT genex_result.txt CONTENT "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<NOT:$<BOOL:${IAMI_OPT_STATIC_MSVCRT}>>:DLL>")
