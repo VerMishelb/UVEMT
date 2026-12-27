@@ -65,7 +65,11 @@ Installs mod files created with InterAction Mod Tool. Uses IAMT code as the base
 /*
 CHANGELOG
 
-1.3.9.3
+todo
+- Autoupdate thing (curl, bit7z, lzmasdk, check if it's worth it (and come up with a way to bypass
+cloudflare's triggering of github rest api request limit)).
+
+1.3.10.1
 + Added desert.
 + Incorrect mod files (corrupted files, mods for other tools, not a mod file) no longer terminate
 the app but proceed with other mods in the list (or let you choose other files).
@@ -76,11 +80,13 @@ displayed.
 + Fixed a case where a missing path in WAD would actually trigger an error about a missing mod
 file...
 + Reworded some informational messages to be clearer.
-+ Missing CIU.iami warning is now hidden by default. You can still turn it back on using the same config option.
-+ Default config printout is now slightly easier to read.
-todo
-- Autoupdate thing (curl, bit7z, lzmasdk, check if it's worth it (and come up with a way to bypass
-cloudflare's triggering of github rest api request limit)).
++ Missing CIU.iami warning is now hidden by default. You can still turn it back on using the same
+config option.
++ Default config printout is now slightly easier to read, and the options which are interpreted
+differently by default are commented out.
++ Detection for other mod formats: CIUMODv4 (Neonova's CIUMI), UVEMod (future CIUMod replacement
+which is not implemented anywhere yet).
++ Now links back to the forum and github for getting updates and stuff.
 
 1.3.9.2
 ["You can now respawn after Mr Nova attempts to kill
@@ -769,11 +775,11 @@ LABEL_MENU:
                     "; Not recommended — have a mercy on your hard drive.\n"
                     "last_backup=0\n"
                     "; Unused.\n"
-                    "buffer_size_kb=10\n"
+                    "; buffer_size_kb=10\n"
                     "; If missing (default), tries to open CIU (standalone, steam) location "
                     "automatically.\n"
                     "; Otherwise can be used like this (escaping spaces or \\s is not needed):\n"
-                    "default_folder_hq2x=C:\\Games about chickens\\ChickenInvadersUniverse\n"
+                    "; default_folder_hq2x=C:\\Games about chickens\\ChickenInvadersUniverse\n"
                     "; Hides the warning about missing CIU.iami.\n"
                     "shut_up_about_my_ciu_iami=1\n");
             } else if (inpt == "desert" || inpt == "death" || inpt == "5000") {

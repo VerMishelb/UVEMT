@@ -1,12 +1,22 @@
-InterAction Mod Installer by VerMishelb
-Installs IAMT .???Mod files.
+UVE (InterAction) Mod Installer by VerMishelb
+Installs IAMT/UVEMT .???Mod files.
 Do not use this for cheating or the chicken will be mad.
 
 Special thanks to Reggyxt for breaking the tool in every possible and impossible way.
 And the entire Slob God server.
 Also please check the 'C' option to see a much bigger credits screen with way more people.
 
-## v1.3.9.3 [?]
+## v1.3.10.1 [27.12.2026]
+SHA256: `4914dd70da7799d276ad314201e75f838b102df308281b9a636b6088e780b106`  
++ Added desert.
++ Incorrect mod files (corrupted files, mods for other tools, not a mod file) no longer terminate the app but proceed with other mods in the list (or let you choose other files).
++ Fixed that one bug when there a visual space (or '?' in some cases) before the " when a path is displayed.
++ Removed a lot of unused code that appeared with the switch to the new file dialogue system.
++ Fixed a few missed occurences with UTF-8 text being printed using UTF-8-incompatible functions.
++ Fixed a case where a missing path in WAD would actually trigger an error about a missing mod file...
++ Reworded some informational messages to be clearer.
++ Missing CIU.iami warning is now hidden by default. You can still turn it back on using the same config option.
++ Default config printout is now slightly easier to read, and the options which are interpreted differently by default are commented out.
 + Detection for other mod formats: CIUMODv4 (Neonova's CIUMI), UVEMod (future CIUMod replacement which is not implemented anywhere yet).
 + Now links back to the forum and github for getting updates and stuff.
 
@@ -20,24 +30,18 @@ MTd is no longer provided but you can compile it yourself if you REALLY need it 
 ### 1.3.9.1 [14.12.2026]  
 SHA256: `a91b43c68612dee02b181b9b218173785089bbb60cf27eeddae9f34dce0f1f5c` (MT)  
 SHA256: `2dca3057e2839951a6d81440700f0c022bc0725df10749af585d631f920bffce` (MTd)  
-+ IAMI is now UVEMI. IAMT will be UVEMT starting from the next update. This change is made to avoid
-hypothetical headache for InterAction studios from bug reports about IAMT/I. Conceptually, and in
-terms of compatibility, nothing is changed (apart from .uvemi as an alternative table extension).
++ IAMI is now UVEMI. IAMT will be UVEMT starting from the next update. This change is made to avoid hypothetical headache for InterAction studios from bug reports about IAMT/I. Conceptually, and in terms of compatibility, nothing is changed (apart from .uvemi as an alternative table extension).
 + Migrated to CMake and C++23
     + File properties (.rc) are now in sync with project properties.
         + Builds dynamically linked to msvcrt now have an (MTd) suffix in version string to avoid
         confusion.
 + Resource file is now UTF-8.
-+ Reworked OS interactions. This should fix "Open With" and file selection in general when you try
-to select a file from a folder that has characters not from your locale.
++ Reworked OS interactions. This should fix "Open With" and file selection in general when you try to select a file from a folder that has characters not from your locale.
 + Correct unicode print outs (this time for sure).
-    + Windows 7: if the console font was never changed from the standard bitmap one, IAMI forces
-    Consolas 16 semibold for its console screen buffer to prevent crashes and fix unicode output.
-        + Do note that Windows 7 will only work correctly on static runtime builds (MT). The same
-builds trigger antivirus protection approximately _always_ which is why there are two.
+    + Windows 7: if the console font was never changed from the standard bitmap one, IAMI forces Consolas 16 semibold for its console screen buffer to prevent crashes and fix unicode output.
+        + Do note that Windows 7 will only work correctly on static runtime builds (MT). The same builds trigger antivirus protection approximately _always_ which is why there are two.
 + Reworked file comparison to be quicker.
-+ New config flags `default_folder_hq2x` to make related open/save file dialogues open in the
-correct place automatically.
++ New config flags `default_folder_hq2x` to make related open/save file dialogues open in the correct place automatically.
 + Now also tries to find a CIU location and open it for hq2x by default.
 
 ### 1.3.9.0 [17.05.2026]  

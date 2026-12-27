@@ -1,15 +1,15 @@
 cmake_minimum_required(VERSION 4.1)
 
 project(IAMI LANGUAGES C CXX
-    VERSION 1.3.9.3
+    VERSION 1.3.10.1
     DESCRIPTION "InterAction Mod Installer"
     HOMEPAGE_URL "https://github.com/VerMishelb/UVEMT/tree/master/src/IAMI-Legacy"
 )
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
 option(IAMI_OPT_STATIC_MSVCRT "Use static Visual C++ Runtime library." ON)
 option(IAMI_OPT_DEBUG_OUTPUT "Use debugging stuff." OFF)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<NOT:$<BOOL:${IAMI_OPT_STATIC_MSVCRT}>>:DLL>")
+set(BUILD_SHARED_LIBS FALSE)
 # file(GENERATE OUTPUT genex_result.txt CONTENT "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<NOT:$<BOOL:${IAMI_OPT_STATIC_MSVCRT}>>:DLL>")
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
@@ -41,6 +41,7 @@ target_compile_options(${TGNAME}
     PUBLIC
     "$<$<CXX_COMPILER_ID:MSVC>:/utf-8>"
 )
+# Winmm is only necessary for the desert click sounds.
 target_link_libraries(${TGNAME} PRIVATE Winmm)
 # target_compile_features(${TGNAME} PRIVATE cxx_std_17 c_std_17) # this breaks the build.
 target_compile_definitions(${TGNAME} PRIVATE
