@@ -69,7 +69,16 @@ CHANGELOG
 + Added desert.
 + Incorrect mod files (corrupted files, mods for other tools, not a mod file) no longer terminate
 the app but proceed with other mods in the list (or let you choose other files).
-+ Fixed that one bug when there a visual space (or '?' in some cases) before the " when a path is displayed.
++ Fixed that one bug when there a visual space (or '?' in some cases) before the " when a path is
+displayed.
++ Removed a lot of unused code that appeared with the switch to the new file dialogue system.
++ Fixed a few missed occurences with UTF-8 text being printed using UTF-8-incompatible functions.
++ Fixed a case where a missing path in WAD would actually trigger an error about a missing mod
+file...
++ Reworded some informational messages to be clearer.
+todo
+- Autoupdate thing (curl, bit7z, lzmasdk, check if it's worth it (and come up with a way to bypass
+cloudflare's triggering of github rest api request limit)).
 
 1.3.9.2
 ["You can now respawn after Mr Nova attempts to kill
@@ -258,154 +267,6 @@ std::string str_xor(std::string a) {
         res += a[i] ^ 0xCC;
     return res;
 }
-
-// Use either std::string with CP_ACP codepage or std::wstring for file paths
-// std::string Wide2UTF(const std::wstring& wstr, unsigned int codepage = CP_UTF8) {
-//     if (wstr.empty()) { return std::string(); }
-//     // Codepage, flags, pointer to source [don't use .data() because NULL string would cause
-//     // something bad], char amount of source, pointer to dest, size (bytes) of dest, NULL, NULL
-//     // Returns the required size, in bytes, for the destination buffer indicated by lpMultiByteStr
-//     int size_needed =
-//         WideCharToMultiByte(codepage, 0, &wstr[0], (int)wstr.size(), NULL, 0, NULL, NULL);
-//     std::string strTo(size_needed, 0);
-//     WideCharToMultiByte(codepage, 0, &wstr[0], (int)wstr.size(), &strTo[0], size_needed, NULL,
-//                         NULL);
-//     return strTo;
-// }
-
-// std::wstring UTF2Wide(const std::string& str, unsigned int codepage = CP_UTF8) {
-//     if (str.empty()) { return std::wstring(); }
-//     int size_needed = MultiByteToWideChar(codepage, 0, &str[0], (int)str.size(), NULL, 0);
-//     std::wstring wstrTo(size_needed, 0);
-//     MultiByteToWideChar(codepage, 0, &str[0], (int)str.size(), &wstrTo[0], size_needed);
-//     return wstrTo;
-// }
-
-// std::wstring CommonItemOpenFile(const wchar_t* title, const _COMDLG_FILTERSPEC* filter,
-//                                 unsigned int filter_size) {
-//     std::wstring fullpath_wstr;
-
-//     HRESULT hr = OleInitialize(0);
-//     if (hr != S_OK) { fprintf_s(stderr, "[Error] OleInitialize() failed: %l\n", hr); }
-//     IFileOpenDialog* pFileOpenDialog = nullptr;
-//     IShellItem* pShellItem = nullptr;
-//     LPWSTR fullpath = nullptr;
-
-//     hr = CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER,
-//                           IID_PPV_ARGS(&pFileOpenDialog));
-//     if (SUCCEEDED(hr)) {
-//         // Flags and commands
-//         // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/ne-shobjidl_core-_fileopendialogoptions
-//         // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/nn-shobjidl_core-ifiledialog
-//         // NOCHANGEDIR prevents changing the working directory (!)
-//         hr = pFileOpenDialog->SetOptions(FOS_NOCHANGEDIR | FOS_FORCEFILESYSTEM);
-//         hr = pFileOpenDialog->SetTitle(title);
-//         hr = pFileOpenDialog->SetFileTypes(filter_size, filter);
-
-//         hr = pFileOpenDialog->Show(NULL);
-//         if (SUCCEEDED(hr)) {
-//             hr = pFileOpenDialog->GetResult(&pShellItem);
-// #ifdef DEBUG_OUTPUT
-//             if (!SUCCEEDED(hr)) { DLOG("GetResult() failed. hr = " + std::to_string((int)hr)); }
-// #endif
-//             pShellItem->GetDisplayName(SIGDN_FILESYSPATH, &fullpath);
-
-// #ifdef USE_PATH_LOGGING
-//             FILE* path_output_test = nullptr;
-//             fopen_s(&path_output_test, "IAMI_path_output_test_UTF16.txt", "ab");
-//             if (path_output_test != nullptr) {
-//                 for (int i = 0; fullpath[i] != L'\0'; ++i) {
-//                     fwrite(fullpath + i, sizeof(WCHAR), 1, path_output_test);
-//                 }
-//                 fputwc(L'\n', path_output_test);
-//                 fclose(path_output_test);
-//             }
-// #endif
-//             fullpath_wstr = (fullpath == 0) ? L"" : fullpath;
-//             CoTaskMemFree(fullpath);
-//             pShellItem->Release();
-//         }
-//         pFileOpenDialog->Release();
-//     }
-//     OleUninitialize();
-//     return fullpath_wstr;
-// }
-
-// std::vector<std::wstring> CommonItemOpenFiles(const wchar_t* title,
-//                                               const _COMDLG_FILTERSPEC* filter,
-//                                               unsigned int filter_size) {
-//     std::wstring fullpath_wstr;
-//     std::vector<std::wstring> wstringsVec;
-
-//     HRESULT hr = OleInitialize(0);
-//     if (hr != S_OK) { fprintf_s(stderr, "[Error] OleInitialize() failed: %l\n", hr); }
-//     IFileOpenDialog* pFileOpenDialog = nullptr;
-//     IShellItemArray* pShellItemArray = nullptr;
-//     LPWSTR fullpath = nullptr;
-
-//     hr = CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER,
-//                           IID_PPV_ARGS(&pFileOpenDialog));
-//     if (SUCCEEDED(hr)) {
-//         // Flags and commands
-//         // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/ne-shobjidl_core-_fileopendialogoptions
-//         // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/nn-shobjidl_core-ifiledialog
-//         // NOCHANGEDIR prevents changing the working directory (!)
-//         hr = pFileOpenDialog->SetOptions(FOS_NOCHANGEDIR | FOS_FORCEFILESYSTEM |
-//                                          FOS_ALLOWMULTISELECT);
-//         hr = pFileOpenDialog->SetTitle(title);
-//         hr = pFileOpenDialog->SetFileTypes(filter_size, filter);
-
-//         hr = pFileOpenDialog->Show(NULL);
-//         if (SUCCEEDED(hr)) {
-//             hr = pFileOpenDialog->GetResults(&pShellItemArray);
-// #ifdef DEBUG_OUTPUT
-//             if (!SUCCEEDED(hr)) { DLOG("GetResult() failed. hr = " + std::to_string((int)hr)); }
-// #endif
-//             DWORD tmpCount = 0;
-//             pShellItemArray->GetCount(&tmpCount);
-//             wstringsVec.reserve(tmpCount);
-//             for (uint32_t i = 0; i < tmpCount; ++i) {
-//                 IShellItem* item = nullptr;
-//                 pShellItemArray->GetItemAt(i, &item);
-//                 item->GetDisplayName(SIGDN_FILESYSPATH, &fullpath);
-//                 fullpath_wstr = (fullpath == 0) ? L"" : fullpath;
-//                 wstringsVec.emplace_back(fullpath_wstr);
-//                 CoTaskMemFree(fullpath);
-//                 fullpath = 0;
-//                 fullpath_wstr = L"";
-//                 item->Release();
-//             }
-//         }
-//         pFileOpenDialog->Release();
-//     }
-//     OleUninitialize();
-//     return wstringsVec;
-// }
-
-// string OpenFileWindow(const char formats[], const char title[])//owocek, thank you again for this
-// code
-//{
-//	char filename[MAX_PATH];
-//
-//	OPENFILENAME ofn;
-//	ZeroMemory(&filename, sizeof(filename));
-//	ZeroMemory(&ofn, sizeof(ofn));
-//	ofn.lStructSize = sizeof(ofn);
-//	ofn.hwndOwner = NULL;  // If you have a window to center over, put its HANDLE here
-//	ofn.lpstrFilter = formats;// "Patapon Archive
-// Format\0*.BND;*.LBND;*.MDLL;*.AMDL;*.TEXLS;*.BNS;*.LAYL;*.MDLN;*.BNS\0All Files\0*.*\0";
-//	ofn.lpstrFile = filename;
-//	ofn.nMaxFile = MAX_PATH;
-//	ofn.lpstrTitle = title;
-//	ofn.Flags = OFN_FILEMUSTEXIST;
-//
-//	if (GetOpenFileNameA(&ofn))
-//	{
-//		std::cout << '\"' << filename << "\"\n";
-//	}
-//	std::string return_str = filename;
-//	return return_str;
-// }
 
 uint32_t CRC32(char* buf, size_t len) {
     uint32_t crc_table[256];
@@ -748,8 +609,6 @@ int main(int argc, char**) {
 
     {
         std::string strargv = argv[0];
-        // tool_path = strargv.substr(0, strargv.find_last_of("\\/") + 1);
-
         tool_path = std::filesystem::path(strargv).parent_path();
     }
 
@@ -957,10 +816,7 @@ LABEL_MENU:
         //	hq2x = Wide2UTF(UTF2Wide(argv[2], CP_ACP));
         // } else
 
-        if (!hq2x.empty()) {
-            hq2x.clear();
-            // hq2x.shrink_to_fit();
-        }
+        if (!hq2x.empty()) { hq2x.clear(); }
 
         if (argc < 2) { // If there are no files dragged on IAMI
             std::cout << "\nSelect mod files: ";
@@ -973,7 +829,6 @@ LABEL_MENU:
             std::cout << "Mods to be installed:" << std::endl;
             for (int i = 1; i < argc; ++i) {
                 if (("-wad" == argv[i]) && i + 1 < argc) {
-                    // std::cout << "WAD file: " << argv[i+1] << std::endl;
                     hq2x = argv[++i];
                     continue;
                 }
@@ -983,19 +838,16 @@ LABEL_MENU:
         }
         if (hq2x.empty()) {
             if (default_folder_hq2x.empty()) default_folder_hq2x = FindCIUFromRegistry();
-            std::cout << "Select the game's WAD file: ";
-            hq2x = osfs::ShowOpenFileDialogue("Select a WAD file in the game folder",
-                                              FILE_FILTER_DAT, std::size(FILE_FILTER_DAT), false,
-                                              default_folder_hq2x, true);
+            std::cout << "Select the game's WAD file (e.g. CIU.dat.222x.standard): ";
+            hq2x = osfs::ShowOpenFileDialogue(
+                "Select a WAD file in the game folder (e.g. CIU.dat.222x.standard)",
+                FILE_FILTER_DAT, std::size(FILE_FILTER_DAT), false, default_folder_hq2x, true);
         }
-        std::cout << "WAD File:" << hq2x << '\n';
-        // hq2x = OpenFileWindow("Game data (*.dat;*.dat.hq2x)\0*.DAT;*.HQ2X\0All Files\0*.*\0",
-        // "Select .dat.hq2x in the game folder (if there is no, select .dat)");
+        std::println("WAD File:{}", hq2x.string());
 
         for (size_t processing_file = 0; processing_file < mod_file_paths_vector.size();
              ++processing_file) {
             mod_file_path = mod_file_paths_vector[processing_file];
-            // std::filesystem::path fs_path((mod_file_path));
 
 #ifdef USE_PATH_LOGGING
             FILE* path_output_test = nullptr;
@@ -1233,7 +1085,7 @@ LABEL_MENU:
 
             if (full_backup) {
                 std::cout
-                    << "Creating a backup file (Will be saved near selected .dat/.dat.hq2x).\n";
+                    << "Creating a backup file (Will be saved next to the selected WAD file).\n";
                 std::filesystem::path fs_path_backup(hq2x);
                 fs_path_backup += ".backup";
                 ofile.open(fs_path_backup, std::ios::out | std::ios::trunc | std::ios::binary);
@@ -1314,8 +1166,8 @@ LABEL_MENU:
                         DLOG("file_pointer: " + std::to_string(file_pointer) +
                              "\nfile_size: " + std::to_string(file_size));
                     } else {
-                        std::cerr << "\n[Error] Can't find file \"" << modded_file_path
-                                  << "\" in the game.\n";
+                        std::println(stderr, "\n[Error] Can't find file \"{}\" in the game.",
+                                     modded_file_path);
                         for (;;) {
                             if (skip_missing_paths) {
                                 std::cout << "Skipping...\n";
@@ -1355,7 +1207,6 @@ LABEL_MENU:
                     if (!erase_point) erase_point = full_size;
                     new_file_size = modded_file_size;
 
-                    // SAME FILE CHECK
                     if (file_size == new_file_size) {
                         if (filecmp(temp_hq2x_file, file_size, temp_mod_file, new_file_size)) {
                             std::cout << "Files are the same. Skipping...\n";
@@ -1366,8 +1217,6 @@ LABEL_MENU:
 
                     difference = new_file_size - file_size;
                     DLOG("Difference: " + std::to_string(difference));
-                    // erase_point = new_file_size + erase_point - file_size;
-                    // erase_point += difference;
 
                     temp_hq2x_file.seekp(h_file_offset + 0x50 + 4);
                     temp_hq2x_file.write(reinterpret_cast<char*>(&new_file_size), sizeof(uint32_t));
@@ -1434,7 +1283,7 @@ LABEL_MENU:
                         temp_hq2x_file.seekg(0);
                         CopyFilePart(temp_hq2x_file, ofile, erase_point);
                         ofile.close();
-                        std::cout << "Saved as " << hq2x << ".last\n";
+                        std::println("Saved as {}", fs_path_last.string());
                     } else {
                         std::cout << "Last backup is disabled.\n";
                     }
@@ -1532,7 +1381,6 @@ LABEL_MENU:
                     VecRead(table_files_amount, ciu_table_v, 0xC);
 
                     // Read all iamt table entries
-
                     for (unsigned int i = 0; i < table_files_amount; ++i) {
                         size_t table_offset = 0x10 + 0x60 * i;
                         str.clear();
@@ -1584,19 +1432,6 @@ LABEL_MENU:
                     uint32_t f_num = 0;     // number of the file which is needed in the header
 
                     DLOG("Looking for: " + res);
-
-                    // find name in the table [NEW]
-                    // size_t table_offset = 0;
-                    // for (size_t i = 0; i < table_files_amount; ++i) {
-                    //	table_offset = 0x10 + 0x60 * i;
-                    //	str.clear();
-                    //	VecRead(str, ciu_table_v, table_offset, 0x5C, 0, 0x5C);
-                    //	if (res == str) {
-                    //		name_exists = true;
-                    //		break;
-                    //	}
-                    // }
-
                     // Find name in the table [The NEWER]
     #ifdef DEBUG_OUTPUT
                     DLOG("Hi! I am the debug thing. If I don't get a \"Bye\" message right after, "
@@ -1618,24 +1453,6 @@ LABEL_MENU:
                         }
                     }
 
-                    // find name in the table
-                    // for (uint64_t i = 0; i < table_files_amount; i++) {
-                    //	str.clear();
-                    //	temp_off = 0;
-                    //	do {
-                    //		ciu_table.seekg(0x10 + 0x60 * i + temp_off);
-                    //		c = ciu_table.get();
-                    //		c = decursed(c, 0x10 + 0x60 * i + temp_off);
-                    //		temp_off++;
-                    //		str += c;
-                    //	} while (c == res[temp_off - 1] && c != '\0' && temp_off < res.size());
-                    //	if (str == res) {
-                    //		ciu_table.seekg(0x10 + 0x60 * i);
-                    //		name_exists = true;
-                    //		break;
-                    //	}
-                    // }
-
                     if (name_exists == false) {
                         DLOG("Could not find the name. Reading as a hash...\n");
                         ver = strtoul(res.c_str(), NULL, 16);
@@ -1643,17 +1460,6 @@ LABEL_MENU:
 
                     // find crc(ver) in the hq2x
                     while (f_num < files_amount) {
-                        // h_file_offset = 0x10 + 0x10 * size_t(f_num);//file in the header offset
-
-                        // temp_hq2x_file.seekg(h_file_offset);
-                        // temp_hq2x_file.read(reinterpret_cast<char*>(&crc), sizeof(uint32_t));
-
-                        // VecRead(crc, hq2x_v, h_file_offset);
-
-                        // ifile.seekg(h_file_offset);
-                        ////Read the crc of file
-                        // ifile.read(reinterpret_cast<char*>(&crc), sizeof(crc));
-
                         uint32_t path_hash_when_no_table = djb2_hash(
                             reinterpret_cast<const unsigned char*>(modded_file_path.c_str()));
                         if (ciu_ram_wad_table[f_num].hash_djb2 == ver ||
@@ -1668,27 +1474,13 @@ LABEL_MENU:
                         f_num++;
                     }
                     if (found) {
-                        // temp_hq2x_file.seekg(h_file_offset + 4);
-                        // temp_hq2x_file.read(reinterpret_cast<char*>(&file_pointer),
-                        // sizeof(uint32_t));
-                        // temp_hq2x_file.read(reinterpret_cast<char*>(&file_size),
-                        // sizeof(uint32_t));
                         file_pointer = ciu_ram_wad_table[h_file_idx].file_ptr;
                         file_size = ciu_ram_wad_table[h_file_idx].size;
-
-                        // VecRead(file_pointer, hq2x_v, h_file_offset + 4);
-                        // VecRead(file_size, hq2x_v, h_file_offset + 8);
                         DLOG("file_pointer: " + std::to_string(file_pointer) +
                              "\nfile_size: " + std::to_string(file_size));
-
-                        // ifile.seekg(h_file_offset + 0x4);
-                        // ifile.read(reinterpret_cast<char*>(&file_pointer),
-                        // sizeof(file_pointer));//poiner value
-                        // ifile.read(reinterpret_cast<char*>(&file_size), sizeof(file_size));//size
-                        // value
                     } else {
-                        std::cerr << "\n[Error] Can't find file \"" << modded_file_path
-                                  << "\" in the header.\n";
+                        std::println(stderr, "\n[Error] Can't find file \"{}\" in the header.",
+                                     modded_file_path);
                         for (;;) {
                             if (skip_missing_paths) {
                                 std::cout << "Skipping...\n";
@@ -1728,36 +1520,6 @@ LABEL_MENU:
                     new_file_size = modded_file_size;
                     DLOG("new_file_size=" + std::to_string(new_file_size));
 
-                    // std::vector<uint8_t> part_b(hq2x_v.begin() + file_pointer + file_size,
-                    // hq2x_v.end());//go to the end of the replaceable file std::vector<uint8_t>
-                    // part_a(mod_file.begin() + modded_file_pointer, mod_file.begin() +
-                    // modded_file_pointer + new_file_size);//new file
-
-                    // ifile.seekg(0, std::ios::end);
-                    // full_size = ifile.tellg();//full hq2x size
-
-                    // Check if files are the same
-                    // if (file_size == new_file_size) {
-                    //	bool same = false;
-                    //	for (uint64_t i = 0; i < file_size; ++i) {
-                    //		if (mod_file[modded_file_pointer + i] != hq2x_v[file_pointer + i]) {
-                    // break; } 		if ((i == file_size - 1) &&
-                    // (mod_file[modded_file_pointer + i] == hq2x_v[file_pointer + i])) {
-                    // std::cout << "Files are the same, skipping...\n"; 			same
-                    // = true;
-                    //		}
-                    //	}
-                    //	if (same) {
-                    //		part_a.clear();
-                    //		part_a.shrink_to_fit();
-                    //		part_b.clear();
-                    //		part_b.shrink_to_fit();
-                    //		modded_file_path.clear();
-                    //		continue;
-                    //	}
-                    // }
-
-                    // SAME FILE CHECK
                     if (file_size == new_file_size) {
                         if (filecmp(temp_hq2x_file, file_size, temp_mod_file, new_file_size)) {
                             std::cout << "Files are the same. Skipping...\n";
@@ -1767,8 +1529,6 @@ LABEL_MENU:
                     }
                     difference = new_file_size - file_size;
                     DLOG("Difference: " + std::to_string(difference));
-                    // erase_point = (file_pointer + new_file_size) + (full_size - file_pointer -
-                    // file_size);
                     DLOG("Erase point: " + std::to_string(erase_point));
 
                     temp_hq2x_file.seekp(h_file_offset + 8);
@@ -1776,8 +1536,6 @@ LABEL_MENU:
                     temp_hq2x_file.write(reinterpret_cast<char*>(&new_file_size), sizeof(uint32_t));
                     ciu_ram_wad_table[h_file_idx].size = new_file_size;
                     ciu_ram_wad_table[h_file_idx].size_uncompressed = new_file_size;
-                    // VecWrite(hq2x_v, h_file_offset + 0x8, &new_file_size);
-                    // VecWrite(hq2x_v, h_file_offset + 0xC, &new_file_size);
 
                     std::fstream temp_hq2x_therest_file(TEMP_PATH / "DAT2.iamitemp",
                                                         std::ios::in | std::ios::out |
@@ -1789,37 +1547,24 @@ LABEL_MENU:
                     temp_mod_file.seekg(modded_file_pointer);
                     temp_hq2x_file.seekp(file_pointer);
                     CopyFilePart(temp_mod_file, temp_hq2x_file, new_file_size);
-                    // VecWrite(hq2x_v, file_pointer, part_a, new_file_size);
 
                     temp_hq2x_therest_file.seekg(0);
                     CopyFilePart(temp_hq2x_therest_file, temp_hq2x_file,
                                  full_size - file_pointer - file_size);
-                    // VecWrite(hq2x_v, file_pointer + new_file_size, part_b, full_size -
-                    // file_pointer - file_size);
                     temp_hq2x_therest_file.close();
                     erase_point = temp_hq2x_file.tellp();
                     DLOG("Erase point: " + std::to_string(erase_point));
 
-                    // ifile.seekg(file_pointer);
-                    // ifile.write(part_a, new_file_size);//put new file
-                    // ifile.write(part_b, full_size - file_pointer - file_size);
-
                     for (size_t i = size_t(f_num) + 1; i < files_amount; ++i) {
-                        // VecRead(file_pointer, hq2x_v, 0x10 * i + 0x14);
-
                         temp_hq2x_file.seekg(0x10 * i + 0x14);
                         temp_hq2x_file.read(reinterpret_cast<char*>(&file_pointer),
                                             sizeof(uint32_t));
                         file_pointer += difference;
-
-                        // VecWrite(hq2x_v, 0x10 * i + 0x14, &file_pointer);
                         temp_hq2x_file.seekp(0x10 * i + 0x14);
                         temp_hq2x_file.write(reinterpret_cast<char*>(&file_pointer),
                                              sizeof(uint32_t));
 
                         ciu_ram_wad_table[i].file_ptr += difference;
-                        // ifile.seekg(-4, std::ios::cur);
-                        // ifile.write((char*)&file_pointer, 4);
                     }
 
                     if (last_backup) {
@@ -1845,7 +1590,7 @@ LABEL_MENU:
                         temp_hq2x_file.seekg(0);
                         CopyFilePart(temp_hq2x_file, ofile, erase_point);
                         ofile.close();
-                        std::cout << "Saved as " << hq2x << ".last\n";
+                        std::println("Saved as {}", fs_path_last.string());
                     } else {
                         std::cout << "Last backup is turned off by config.\n";
                     }
@@ -1861,7 +1606,7 @@ LABEL_MENU:
                     ofile.open(hq2x, std::ios::out | std::ios::trunc | std::ios::binary);
                     if (!ofile) {
                         std::cerr << "[Error] Can't overwrite the file.\n"
-                                     "If you're trying to edit the file in Program Files folder, "
+                                     "If you're trying to mod the file in Program Files folder, "
                                      "run the tool as administrator.\n";
                         callPause();
                         temp_hq2x_file.close();
