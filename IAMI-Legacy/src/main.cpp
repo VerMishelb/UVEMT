@@ -66,7 +66,10 @@ Installs mod files created with InterAction Mod Tool. Uses IAMT code as the base
 CHANGELOG
 
 1.3.9.3
-* Added desert.
++ Added desert.
++ Incorrect mod files (corrupted files, mods for other tools, not a mod file) no longer terminate
+the app but proceed with other mods in the list (or let you choose other files).
++ Fixed that one bug when there a visual space (or '?' in some cases) before the " when a path is displayed.
 
 1.3.9.2
 ["You can now respawn after Mr Nova attempts to kill
@@ -257,127 +260,127 @@ std::string str_xor(std::string a) {
 }
 
 // Use either std::string with CP_ACP codepage or std::wstring for file paths
-std::string Wide2UTF(const std::wstring& wstr, unsigned int codepage = CP_UTF8) {
-    if (wstr.empty()) { return std::string(); }
-    // Codepage, flags, pointer to source [don't use .data() because NULL string would cause
-    // something bad], char amount of source, pointer to dest, size (bytes) of dest, NULL, NULL
-    // Returns the required size, in bytes, for the destination buffer indicated by lpMultiByteStr
-    int size_needed =
-        WideCharToMultiByte(codepage, 0, &wstr[0], (int)wstr.size(), NULL, 0, NULL, NULL);
-    std::string strTo(size_needed, 0);
-    WideCharToMultiByte(codepage, 0, &wstr[0], (int)wstr.size(), &strTo[0], size_needed, NULL,
-                        NULL);
-    return strTo;
-}
+// std::string Wide2UTF(const std::wstring& wstr, unsigned int codepage = CP_UTF8) {
+//     if (wstr.empty()) { return std::string(); }
+//     // Codepage, flags, pointer to source [don't use .data() because NULL string would cause
+//     // something bad], char amount of source, pointer to dest, size (bytes) of dest, NULL, NULL
+//     // Returns the required size, in bytes, for the destination buffer indicated by lpMultiByteStr
+//     int size_needed =
+//         WideCharToMultiByte(codepage, 0, &wstr[0], (int)wstr.size(), NULL, 0, NULL, NULL);
+//     std::string strTo(size_needed, 0);
+//     WideCharToMultiByte(codepage, 0, &wstr[0], (int)wstr.size(), &strTo[0], size_needed, NULL,
+//                         NULL);
+//     return strTo;
+// }
 
-std::wstring UTF2Wide(const std::string& str, unsigned int codepage = CP_UTF8) {
-    if (str.empty()) { return std::wstring(); }
-    int size_needed = MultiByteToWideChar(codepage, 0, &str[0], (int)str.size(), NULL, 0);
-    std::wstring wstrTo(size_needed, 0);
-    MultiByteToWideChar(codepage, 0, &str[0], (int)str.size(), &wstrTo[0], size_needed);
-    return wstrTo;
-}
+// std::wstring UTF2Wide(const std::string& str, unsigned int codepage = CP_UTF8) {
+//     if (str.empty()) { return std::wstring(); }
+//     int size_needed = MultiByteToWideChar(codepage, 0, &str[0], (int)str.size(), NULL, 0);
+//     std::wstring wstrTo(size_needed, 0);
+//     MultiByteToWideChar(codepage, 0, &str[0], (int)str.size(), &wstrTo[0], size_needed);
+//     return wstrTo;
+// }
 
-std::wstring CommonItemOpenFile(const wchar_t* title, const _COMDLG_FILTERSPEC* filter,
-                                unsigned int filter_size) {
-    std::wstring fullpath_wstr;
+// std::wstring CommonItemOpenFile(const wchar_t* title, const _COMDLG_FILTERSPEC* filter,
+//                                 unsigned int filter_size) {
+//     std::wstring fullpath_wstr;
 
-    HRESULT hr = OleInitialize(0);
-    if (hr != S_OK) { fprintf_s(stderr, "[Error] OleInitialize() failed: %l\n", hr); }
-    IFileOpenDialog* pFileOpenDialog = nullptr;
-    IShellItem* pShellItem = nullptr;
-    LPWSTR fullpath = nullptr;
+//     HRESULT hr = OleInitialize(0);
+//     if (hr != S_OK) { fprintf_s(stderr, "[Error] OleInitialize() failed: %l\n", hr); }
+//     IFileOpenDialog* pFileOpenDialog = nullptr;
+//     IShellItem* pShellItem = nullptr;
+//     LPWSTR fullpath = nullptr;
 
-    hr = CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER,
-                          IID_PPV_ARGS(&pFileOpenDialog));
-    if (SUCCEEDED(hr)) {
-        // Flags and commands
-        // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/ne-shobjidl_core-_fileopendialogoptions
-        // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/nn-shobjidl_core-ifiledialog
-        // NOCHANGEDIR prevents changing the working directory (!)
-        hr = pFileOpenDialog->SetOptions(FOS_NOCHANGEDIR | FOS_FORCEFILESYSTEM);
-        hr = pFileOpenDialog->SetTitle(title);
-        hr = pFileOpenDialog->SetFileTypes(filter_size, filter);
+//     hr = CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER,
+//                           IID_PPV_ARGS(&pFileOpenDialog));
+//     if (SUCCEEDED(hr)) {
+//         // Flags and commands
+//         // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/ne-shobjidl_core-_fileopendialogoptions
+//         // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/nn-shobjidl_core-ifiledialog
+//         // NOCHANGEDIR prevents changing the working directory (!)
+//         hr = pFileOpenDialog->SetOptions(FOS_NOCHANGEDIR | FOS_FORCEFILESYSTEM);
+//         hr = pFileOpenDialog->SetTitle(title);
+//         hr = pFileOpenDialog->SetFileTypes(filter_size, filter);
 
-        hr = pFileOpenDialog->Show(NULL);
-        if (SUCCEEDED(hr)) {
-            hr = pFileOpenDialog->GetResult(&pShellItem);
-#ifdef DEBUG_OUTPUT
-            if (!SUCCEEDED(hr)) { DLOG("GetResult() failed. hr = " + std::to_string((int)hr)); }
-#endif
-            pShellItem->GetDisplayName(SIGDN_FILESYSPATH, &fullpath);
+//         hr = pFileOpenDialog->Show(NULL);
+//         if (SUCCEEDED(hr)) {
+//             hr = pFileOpenDialog->GetResult(&pShellItem);
+// #ifdef DEBUG_OUTPUT
+//             if (!SUCCEEDED(hr)) { DLOG("GetResult() failed. hr = " + std::to_string((int)hr)); }
+// #endif
+//             pShellItem->GetDisplayName(SIGDN_FILESYSPATH, &fullpath);
 
-#ifdef USE_PATH_LOGGING
-            FILE* path_output_test = nullptr;
-            fopen_s(&path_output_test, "IAMI_path_output_test_UTF16.txt", "ab");
-            if (path_output_test != nullptr) {
-                for (int i = 0; fullpath[i] != L'\0'; ++i) {
-                    fwrite(fullpath + i, sizeof(WCHAR), 1, path_output_test);
-                }
-                fputwc(L'\n', path_output_test);
-                fclose(path_output_test);
-            }
-#endif
-            fullpath_wstr = (fullpath == 0) ? L"" : fullpath;
-            CoTaskMemFree(fullpath);
-            pShellItem->Release();
-        }
-        pFileOpenDialog->Release();
-    }
-    OleUninitialize();
-    return fullpath_wstr;
-}
+// #ifdef USE_PATH_LOGGING
+//             FILE* path_output_test = nullptr;
+//             fopen_s(&path_output_test, "IAMI_path_output_test_UTF16.txt", "ab");
+//             if (path_output_test != nullptr) {
+//                 for (int i = 0; fullpath[i] != L'\0'; ++i) {
+//                     fwrite(fullpath + i, sizeof(WCHAR), 1, path_output_test);
+//                 }
+//                 fputwc(L'\n', path_output_test);
+//                 fclose(path_output_test);
+//             }
+// #endif
+//             fullpath_wstr = (fullpath == 0) ? L"" : fullpath;
+//             CoTaskMemFree(fullpath);
+//             pShellItem->Release();
+//         }
+//         pFileOpenDialog->Release();
+//     }
+//     OleUninitialize();
+//     return fullpath_wstr;
+// }
 
-std::vector<std::wstring> CommonItemOpenFiles(const wchar_t* title,
-                                              const _COMDLG_FILTERSPEC* filter,
-                                              unsigned int filter_size) {
-    std::wstring fullpath_wstr;
-    std::vector<std::wstring> wstringsVec;
+// std::vector<std::wstring> CommonItemOpenFiles(const wchar_t* title,
+//                                               const _COMDLG_FILTERSPEC* filter,
+//                                               unsigned int filter_size) {
+//     std::wstring fullpath_wstr;
+//     std::vector<std::wstring> wstringsVec;
 
-    HRESULT hr = OleInitialize(0);
-    if (hr != S_OK) { fprintf_s(stderr, "[Error] OleInitialize() failed: %l\n", hr); }
-    IFileOpenDialog* pFileOpenDialog = nullptr;
-    IShellItemArray* pShellItemArray = nullptr;
-    LPWSTR fullpath = nullptr;
+//     HRESULT hr = OleInitialize(0);
+//     if (hr != S_OK) { fprintf_s(stderr, "[Error] OleInitialize() failed: %l\n", hr); }
+//     IFileOpenDialog* pFileOpenDialog = nullptr;
+//     IShellItemArray* pShellItemArray = nullptr;
+//     LPWSTR fullpath = nullptr;
 
-    hr = CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER,
-                          IID_PPV_ARGS(&pFileOpenDialog));
-    if (SUCCEEDED(hr)) {
-        // Flags and commands
-        // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/ne-shobjidl_core-_fileopendialogoptions
-        // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/nn-shobjidl_core-ifiledialog
-        // NOCHANGEDIR prevents changing the working directory (!)
-        hr = pFileOpenDialog->SetOptions(FOS_NOCHANGEDIR | FOS_FORCEFILESYSTEM |
-                                         FOS_ALLOWMULTISELECT);
-        hr = pFileOpenDialog->SetTitle(title);
-        hr = pFileOpenDialog->SetFileTypes(filter_size, filter);
+//     hr = CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER,
+//                           IID_PPV_ARGS(&pFileOpenDialog));
+//     if (SUCCEEDED(hr)) {
+//         // Flags and commands
+//         // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/ne-shobjidl_core-_fileopendialogoptions
+//         // https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/nn-shobjidl_core-ifiledialog
+//         // NOCHANGEDIR prevents changing the working directory (!)
+//         hr = pFileOpenDialog->SetOptions(FOS_NOCHANGEDIR | FOS_FORCEFILESYSTEM |
+//                                          FOS_ALLOWMULTISELECT);
+//         hr = pFileOpenDialog->SetTitle(title);
+//         hr = pFileOpenDialog->SetFileTypes(filter_size, filter);
 
-        hr = pFileOpenDialog->Show(NULL);
-        if (SUCCEEDED(hr)) {
-            hr = pFileOpenDialog->GetResults(&pShellItemArray);
-#ifdef DEBUG_OUTPUT
-            if (!SUCCEEDED(hr)) { DLOG("GetResult() failed. hr = " + std::to_string((int)hr)); }
-#endif
-            DWORD tmpCount = 0;
-            pShellItemArray->GetCount(&tmpCount);
-            wstringsVec.reserve(tmpCount);
-            for (uint32_t i = 0; i < tmpCount; ++i) {
-                IShellItem* item = nullptr;
-                pShellItemArray->GetItemAt(i, &item);
-                item->GetDisplayName(SIGDN_FILESYSPATH, &fullpath);
-                fullpath_wstr = (fullpath == 0) ? L"" : fullpath;
-                wstringsVec.emplace_back(fullpath_wstr);
-                CoTaskMemFree(fullpath);
-                fullpath = 0;
-                fullpath_wstr = L"";
-                item->Release();
-            }
-        }
-        pFileOpenDialog->Release();
-    }
-    OleUninitialize();
-    return wstringsVec;
-}
+//         hr = pFileOpenDialog->Show(NULL);
+//         if (SUCCEEDED(hr)) {
+//             hr = pFileOpenDialog->GetResults(&pShellItemArray);
+// #ifdef DEBUG_OUTPUT
+//             if (!SUCCEEDED(hr)) { DLOG("GetResult() failed. hr = " + std::to_string((int)hr)); }
+// #endif
+//             DWORD tmpCount = 0;
+//             pShellItemArray->GetCount(&tmpCount);
+//             wstringsVec.reserve(tmpCount);
+//             for (uint32_t i = 0; i < tmpCount; ++i) {
+//                 IShellItem* item = nullptr;
+//                 pShellItemArray->GetItemAt(i, &item);
+//                 item->GetDisplayName(SIGDN_FILESYSPATH, &fullpath);
+//                 fullpath_wstr = (fullpath == 0) ? L"" : fullpath;
+//                 wstringsVec.emplace_back(fullpath_wstr);
+//                 CoTaskMemFree(fullpath);
+//                 fullpath = 0;
+//                 fullpath_wstr = L"";
+//                 item->Release();
+//             }
+//         }
+//         pFileOpenDialog->Release();
+//     }
+//     OleUninitialize();
+//     return wstringsVec;
+// }
 
 // string OpenFileWindow(const char formats[], const char title[])//owocek, thank you again for this
 // code
@@ -461,21 +464,6 @@ uint32_t CRC32(std::fstream& file, size_t len, size_t start_from = 0) {
     return crc ^ 0xFFFFFFFFUL;
 }
 
-// Returns true if the files are identical.
-bool filecmp(std::fstream& file1, size_t fs1, std::fstream& file2, size_t fs2) {
-    if (fs1 != fs2) return false;
-    auto oldpos1 = file1.tellg();
-    file1.seekg(0);
-    auto oldpos2 = file2.tellg();
-    file2.seekg(0);
-    auto result =
-        std::equal(std::istreambuf_iterator<char>(file1.rdbuf()), std::istreambuf_iterator<char>(),
-                   std::istreambuf_iterator<char>(file2.rdbuf()));
-    file1.seekg(oldpos1);
-    file2.seekg(oldpos2);
-    return result;
-}
-
 uint32_t CRC32(const std::vector<uint8_t>& buf, size_t bufSize) {
     uint32_t crc_table[256];
     uint32_t crc;
@@ -491,6 +479,21 @@ uint32_t CRC32(const std::vector<uint8_t>& buf, size_t bufSize) {
         crc = crc_table[(crc & 0xFF) ^ buf[i]] ^ (crc >> 8);
 
     return crc ^ 0xFFFFFFFFUL;
+}
+
+// Returns true if the files are identical.
+bool filecmp(std::fstream& file1, size_t fs1, std::fstream& file2, size_t fs2) {
+    if (fs1 != fs2) return false;
+    auto oldpos1 = file1.tellg();
+    file1.seekg(0);
+    auto oldpos2 = file2.tellg();
+    file2.seekg(0);
+    auto result =
+        std::equal(std::istreambuf_iterator<char>(file1.rdbuf()), std::istreambuf_iterator<char>(),
+                   std::istreambuf_iterator<char>(file2.rdbuf()));
+    file1.seekg(oldpos1);
+    file2.seekg(oldpos2);
+    return result;
 }
 
 void protection(char* buf, size_t buf_size, uintmax_t start_offset) {
@@ -523,7 +526,6 @@ uint8_t decursed(uint8_t value, uint64_t start_offset) {
     return value;
 }
 
-// Internal stuff
 void VecWrite(std::vector<uint8_t>& destination, rsize_t dOffset,
               const std::vector<uint8_t>& source, rsize_t sSize) {
     memcpy_s(destination.data() + dOffset, destination.size() - dOffset, source.data(), sSize);
@@ -553,7 +555,7 @@ void VecRead(std::string& to, const std::vector<uint8_t>& from, rsize_t offs,
         to += from[offs];
         ++written;
     }
-    to += terminator;
+    // to += terminator; // FIXME: If something goes wrong, uncomment this back!
     to.shrink_to_fit();
 }
 
@@ -569,7 +571,7 @@ void FReadStr(std::string& to, std::fstream& from, size_t estimated_length,
         to += str[i];
     }
     delete[] str;
-    to += terminator;
+    // to += terminator;
     to.shrink_to_fit();
 }
 
@@ -1035,8 +1037,10 @@ LABEL_MENU:
                                "See {} to get an updated version.\n",
                                version_maj, version_min,
                                "https://github.com/VerMishelb/UVEMT/releases/latest");
+                    mod_file_f.close();
+                    mod_file_f.clear();
                     callPause();
-                    exit(2);
+                    continue;
                 }
             }
             {
@@ -1058,8 +1062,10 @@ LABEL_MENU:
                                "https://forum.chickeninvaders.com/t/neonovas-mod-installer-maker-and-ciupack-mods/38675"
                                // clang-format on
                     );
+                    mod_file_f.close();
+                    mod_file_f.clear();
                     callPause();
-                    exit(2);
+                    continue;
                 }
             }
             mod_file_f.seekg(0);
@@ -1071,8 +1077,10 @@ LABEL_MENU:
             mod_file_f.read(reinterpret_cast<char*>(&mod_version), sizeof(uint32_t));
             if (mod_version != 0x6799186F) { // IAMI 4сс
                 std::cerr << "[Error] Mod file is incorrect.\n";
+                mod_file_f.close();
+                mod_file_f.clear();
                 callPause();
-                exit(2);
+                continue;
             }
 
             uintmax_t mod_file_size = std::filesystem::file_size(mod_file_path);
