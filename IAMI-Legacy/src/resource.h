@@ -3,6 +3,7 @@
 // Используется CIModInstaller.rc
 //
 #define IDI_ICON1                       101
+#define IDI_WAV_CLICK                   102
 
 // Next default values for new objects
 // 

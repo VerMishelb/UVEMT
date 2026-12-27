@@ -17,6 +17,7 @@ Installs mod files created with InterAction Mod Tool. Uses IAMT code as the base
 
 // PLATFORM
 // #define B_LINUX
+#include "Desert.hpp"
 #include "OpenDialogues.hpp"
 #include <basetsd.h>
 #include <consoleapi2.h>
@@ -63,10 +64,13 @@ Installs mod files created with InterAction Mod Tool. Uses IAMT code as the base
 
 /*
 CHANGELOG
-["You can now respawn after Mr Nova attempts to kill
-you"](https://discord.com/channels/294516698797703169/627238843401240626/1579330869636632767)
+
+1.3.9.3
+* Added desert.
 
 1.3.9.2
+["You can now respawn after Mr Nova attempts to kill
+you"](https://discord.com/channels/294516698797703169/627238843401240626/1579330869636632767)
 + CIU.iami (CIU.uvemi) is now optional. Set the config value `shut_up_about_my_ciu_iami=1` to hide
 the warnings.
 + Dynamically linked build is no longer provided to prevent confusion about the difference between
@@ -907,6 +911,10 @@ LABEL_MENU:
                     "default_folder_hq2x=C:\\Games about chickens\\ChickenInvadersUniverse\n"
                     "; Hides the warning about missing CIU.iami.\n"
                     "shut_up_about_my_ciu_iami=0\n");
+            } else if (inpt == "desert" || inpt == "death" || inpt == "5000") {
+                Desert desert{};
+                desert.Process();
+                exit(0);
             }
         }
     }

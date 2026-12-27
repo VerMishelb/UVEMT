@@ -41,6 +41,7 @@ target_compile_options(${TGNAME}
     PUBLIC
     "$<$<CXX_COMPILER_ID:MSVC>:/utf-8>"
 )
+target_link_libraries(${TGNAME} PRIVATE Winmm)
 # target_compile_features(${TGNAME} PRIVATE cxx_std_17 c_std_17) # this breaks the build.
 target_compile_definitions(${TGNAME} PRIVATE
     IAMI_VERSION="${IAMI_VERSION}$<IF:$<BOOL:${IAMI_OPT_STATIC_MSVCRT}>,, \(MTd\)>"
@@ -52,6 +53,7 @@ src/main.cpp
 src/OpenDialogues.cpp
 src/CIModInstaller.rc # Is there a risk of it being outdated?
 src/IAMI.exe.manifest
+src/Desert.cpp
 )
 
 # install(TARGETS ${TGNAME} RUNTIME DESTINATION bin)

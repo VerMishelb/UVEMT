@@ -40,6 +40,7 @@ END
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
 IDI_ICON1               ICON                    "icon1.ico"
+IDI_WAV_CLICK WAVE "switch01.wav"
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION ${IAMI_VERSION_MAJOR},${IAMI_VERSION_MINOR},${IAMI_VERSION_PATCH},${IAMI_VERSION_TWEAK}
